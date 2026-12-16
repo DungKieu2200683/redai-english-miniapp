@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { LISTENING_LESSONS } from "../data/topicsData";
+import { apiRequest } from "../services/apiClient";
 import { speakEnglish } from "../services/speechService";
 import { IconVolume } from "../components/Icons";
 
@@ -12,7 +13,9 @@ const LEVELS = [
 
 const WAVE_BARS = [8, 16, 12, 22, 14, 20, 9, 18, 24, 14, 10, 19, 15, 21, 11, 16, 8, 13];
 
-export default function ListeningPage({ onAddXp }) {
+export default function ListeningPage({ token, onAddXp }) {
+  const [lessons, setLessons] = useState(LISTENING_LESSONS);
+  const [sectionId, setSectionId] = useState("listening-core");
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("all");
   const [showEn, setShowEn] = useState({});
@@ -20,7 +23,28 @@ export default function ListeningPage({ onAddXp }) {
   const [playingId, setPlayingId] = useState("");
   const [playedIds, setPlayedIds] = useState({});
 
-  const filtered = LISTENING_LESSONS.filter((item) => {
+  useEffect(() => {
+    apiRequest("/api/v1/sections?type=listening&includeItems=true", { token })
+      .then((res) => {
+        const first = res?.sections?.[0];
+        if (first && Array.isArray(first.items) && first.items.length > 0) {
+          setSectionId(first.id);
+          setLessons(
+            first.items.map((it) => ({
+              id: it.id,
+              level: it.extra?.level || "easy",
+              levelLabel: it.extra?.levelLabel || "Dễ",
+              duration: it.extra?.duration || "00:20",
+              en: it.exampleEn || it.title,
+              vi: it.exampleVi || it.meaning || "",
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [token]);
+
+  const filtered = lessons.filter((item) => {
     const matchLevel = level === "all" || item.level === level;
     const q = query.trim().toLowerCase();
     const matchText = !q || item.en.toLowerCase().includes(q) || item.vi.toLowerCase().includes(q);
@@ -32,8 +56,17 @@ export default function ListeningPage({ onAddXp }) {
     speakEnglish(item.en, slow);
     setTimeout(() => setPlayingId((curr) => (curr === item.id ? "" : curr)), 2400);
     if (!playedIds[item.id]) {
+      const nextCount = Object.keys(playedIds).length + 1;
       setPlayedIds((p) => ({ ...p, [item.id]: true }));
       onAddXp?.({ xp: 10, words: 1 });
+      if (token) {
+        apiRequest(`/api/v1/sections/${encodeURIComponent(sectionId)}/progress`, {
+          method: "POST",
+          token,
+          auth: true,
+          body: { completedItems: nextCount, totalItems: lessons.length, xpEarned: 10, wordsLearned: 1 },
+        }).catch(() => {});
+      }
     }
   }
 

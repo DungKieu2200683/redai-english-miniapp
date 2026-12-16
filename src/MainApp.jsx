@@ -116,10 +116,10 @@ export default function MainApp() {
 
             {activeTab === "chat" && <ChatPage />}
 
-            {activeTab === "listening" && <ListeningPage onAddXp={handleAddXp} />}
+            {activeTab === "listening" && <ListeningPage token={token} onAddXp={handleAddXp} />}
 
             {activeTab === "games" && (
-              <GamesPage onAddXp={handleAddXp} onSubHeaderChange={setSubHeaderTitle} />
+              <GamesPage token={token} onAddXp={handleAddXp} onSubHeaderChange={setSubHeaderTitle} />
             )}
 
             {activeTab === "account" && (

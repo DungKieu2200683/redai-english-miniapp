@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { GAME_FAST_PHRASES, GAME_FAST_VOCAB, GAME_TENSE_CHALLENGE } from "../data/topicsData";
+import { apiRequest } from "../services/apiClient";
 import { SubpageHeader } from "../components/AppHeader";
 import { IconChevronRight } from "../components/Icons";
 
@@ -9,7 +10,7 @@ const GAMES = [
   { id: "tense-challenge", title: "Tense Challenge", desc: "Thử thách chia thì tiếng Anh chuẩn xác", tag: "Ngữ pháp", items: GAME_TENSE_CHALLENGE, timed: false },
 ];
 
-export default function GamesPage({ onAddXp, onSubHeaderChange }) {
+export default function GamesPage({ token, onAddXp, onSubHeaderChange }) {
   const [activeGame, setActiveGame] = useState(null);
   const [idx, setIdx] = useState(0);
   const [score, setScore] = useState(0);
@@ -45,6 +46,19 @@ export default function GamesPage({ onAddXp, onSubHeaderChange }) {
   function finishGame(finalScore) {
     setDone(true);
     const earnedXp = Math.max(10, finalScore * 15);
+    if (token && activeGame) {
+      apiRequest("/api/v1/games/sessions", {
+        method: "POST",
+        token,
+        auth: true,
+        body: {
+          gameId: activeGame.id,
+          score: finalScore,
+          totalQuestions: activeGame.items.length,
+          xpEarned: earnedXp,
+        },
+      }).catch(() => {});
+    }
     onAddXp?.({ xp: earnedXp, games: 1 });
   }
 

@@ -12,6 +12,7 @@ const PREVIEW_PATHS = [
 
 export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeaderChange }) {
   const [paths, setPaths] = useState(null);
+  const [myPaths, setMyPaths] = useState([]);
   const [activePath, setActivePath] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -19,13 +20,12 @@ export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeade
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [creatingCustom, setCreatingCustom] = useState(false);
+  const [customTitle, setCustomTitle] = useState("");
+  const [customDesc, setCustomDesc] = useState("");
+  const [customGoal, setCustomGoal] = useState("15");
 
   useEffect(() => {
-    if (!token) {
-      setPaths(null);
-      return;
-    }
-    if (paths !== null) return;
     loadPaths();
   }, [token]);
 
@@ -33,9 +33,74 @@ export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeade
     setBusy(true);
     setError("");
     try {
-      const data = await apiRequest("/api/v1/paths", { token, auth: true });
-      if (!Array.isArray(data.paths)) throw new Error("INVALID");
-      setPaths(data.paths);
+      const [pubData, mineData] = await Promise.all([
+        apiRequest("/api/v1/paths", { token }),
+        token ? apiRequest("/api/v1/me/paths", { token, auth: true }).catch(() => ({ paths: [] })) : Promise.resolve({ paths: [] }),
+      ]);
+      if (Array.isArray(pubData.paths)) setPaths(pubData.paths);
+      if (Array.isArray(mineData.paths)) setMyPaths(mineData.paths);
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function enrollPath(pathId) {
+    if (!token) {
+      onPromptLogin?.("Đăng nhập để thêm lộ trình vào danh sách cá nhân.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/me/paths/enroll", {
+        method: "POST",
+        token,
+        auth: true,
+        body: { pathId, dailyGoalMinutes: 15, isPrimary: true },
+      });
+      await loadPaths();
+      onNotice?.("Đã đặt làm lộ trình học chính của bạn!");
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCreateCustomPath(e) {
+    e.preventDefault();
+    if (!token) {
+      onPromptLogin?.("Đăng nhập để tạo lộ trình học cá nhân.");
+      return;
+    }
+    if (!customTitle.trim()) {
+      setError("Vui lòng nhập tên lộ trình.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/me/paths/custom", {
+        method: "POST",
+        token,
+        auth: true,
+        body: {
+          title: customTitle.trim(),
+          description: customDesc.trim() || "Lộ trình tự thiết kế theo mục tiêu cá nhân",
+          dailyGoalMinutes: Number(customGoal) || 15,
+          isPrimary: true,
+          lessons: [
+            { title: "Bài 1: Mục tiêu & Từ vựng nền tảng", description: "Khởi động lộ trình cá nhân" },
+          ],
+        },
+      });
+      setCustomTitle("");
+      setCustomDesc("");
+      setCreatingCustom(false);
+      await loadPaths();
+      onNotice?.("Đã tạo lộ trình cá nhân mới!");
     } catch (err) {
       setError(friendlyError(err));
     } finally {
@@ -238,6 +303,7 @@ export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeade
   }
 
   if (activePath) {
+    const isEnrolled = myPaths.some((p) => p.id === activePath.path.id);
     return (
       <div>
         <SubpageHeader
@@ -247,6 +313,16 @@ export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeade
             onSubHeaderChange?.(null);
           }}
         />
+        <div className="gs-px" style={{ marginBottom: 12 }}>
+          <button
+            type="button"
+            className={isEnrolled ? "gs-btn-soft" : "gs-btn-primary"}
+            disabled={busy}
+            onClick={() => enrollPath(activePath.path.id)}
+          >
+            {isEnrolled ? "Đang theo học · Đặt làm lộ trình chính" : "Theo học lộ trình này"}
+          </button>
+        </div>
         <div className="gs-list-group">
           {activePath.lessons.length === 0 ? (
             <div style={{ padding: 16, color: "#667085", fontSize: 14 }}>Chưa có bài học trong lộ trình này.</div>
@@ -273,13 +349,98 @@ export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeade
     );
   }
 
-  const displayList = token ? paths || [] : PREVIEW_PATHS;
+  const displayList = paths || PREVIEW_PATHS;
 
   return (
     <div>
+      {token && (
+        <div style={{ marginBottom: 18 }}>
+          <div className="gs-section-head">
+            <h2 className="gs-section-title">Lộ trình của tôi</h2>
+            <button
+              type="button"
+              className="gs-see-all"
+              onClick={() => setCreatingCustom((v) => !v)}
+            >
+              {creatingCustom ? "Đóng" : "+ Tạo lộ trình riêng"}
+            </button>
+          </div>
+
+          {creatingCustom && (
+            <div className="gs-px" style={{ marginBottom: 12 }}>
+              <form onSubmit={handleCreateCustomPath} className="gs-card">
+                <label className="gs-field-label">Tên lộ trình cá nhân *</label>
+                <div className="gs-input-wrap" style={{ marginBottom: 10 }}>
+                  <input
+                    type="text"
+                    placeholder="VD: Giao tiếp đi du lịch trong 30 ngày"
+                    value={customTitle}
+                    onChange={(e) => setCustomTitle(e.target.value)}
+                  />
+                </div>
+                <label className="gs-field-label">Mô tả mục tiêu</label>
+                <div className="gs-input-wrap" style={{ marginBottom: 10 }}>
+                  <input
+                    type="text"
+                    placeholder="VD: Luyện 15 phút mỗi tối trước khi ngủ"
+                    value={customDesc}
+                    onChange={(e) => setCustomDesc(e.target.value)}
+                  />
+                </div>
+                <label className="gs-field-label">Mục tiêu mỗi ngày (phút)</label>
+                <div className="gs-input-wrap" style={{ marginBottom: 12 }}>
+                  <input
+                    type="number"
+                    min="5"
+                    max="180"
+                    value={customGoal}
+                    onChange={(e) => setCustomGoal(e.target.value)}
+                  />
+                </div>
+                <button type="submit" className="gs-btn-primary" disabled={busy}>
+                  {busy ? "Đang tạo..." : "Tạo lộ trình cá nhân"}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {myPaths.length === 0 ? (
+            <div className="gs-px">
+              <div className="gs-card" style={{ fontSize: 13.5, color: "#64748B" }}>
+                Bạn chưa đăng ký lộ trình nào. Chọn một lộ trình bên dưới hoặc bấm <strong>+ Tạo lộ trình riêng</strong>.
+              </div>
+            </div>
+          ) : (
+            <div className="gs-list-group">
+              {myPaths.map((mp, idx) => (
+                <button
+                  key={mp.id}
+                  type="button"
+                  className="gs-list-row"
+                  disabled={busy}
+                  onClick={() => openPath(mp.id)}
+                >
+                  <span className="gs-row-num" style={{ color: "#FF3B30" }}>
+                    {mp.progressPercent}%
+                  </span>
+                  <div className="gs-row-body">
+                    <h3 className="gs-row-title">{mp.title}</h3>
+                    <p className="gs-row-desc">
+                      {mp.completedLessons}/{mp.totalLessons} bài · {mp.dailyGoalMinutes} phút/ngày
+                      {mp.isPrimary ? " · Đang học chính" : ""}
+                    </p>
+                  </div>
+                  <IconChevronRight />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="gs-section-head">
-        <h2 className="gs-section-title">Lộ trình học tập</h2>
-        {!token && <span className="gs-chip brand">Khách vãng lai</span>}
+        <h2 className="gs-section-title">Tất cả lộ trình</h2>
+        {!token && <span className="gs-row-meta">Khách vãng lai</span>}
       </div>
 
       {error && (
