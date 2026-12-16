@@ -566,43 +566,10 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
     );
   }
 
-  const displayName = user?.name ? `Chào ${user.name}` : "Mục tiêu hôm nay · 15 phút";
-
   return (
     <div>
-      {/* 1. Editorial Hero Card — Hiển thị lộ trình cá nhân đang học từ Backend */}
-      <section className="gs-hero">
-        <div className="gs-hero-kicker">
-          {myPrimaryPath ? `Lộ trình của bạn · ${myPrimaryPath.progressPercent}%` : displayName}
-        </div>
-        <h2 className="gs-hero-title">
-          {myPrimaryPath ? myPrimaryPath.title : "Luyện tiếng Anh chuẩn bản xứ mỗi ngày"}
-        </h2>
-        <p className="gs-hero-desc">
-          {myPrimaryPath
-            ? `Đã hoàn thành ${myPrimaryPath.completedLessons}/${myPrimaryPath.totalLessons} bài · Mục tiêu ${myPrimaryPath.dailyGoalMinutes} phút/ngày.`
-            : "Học theo lộ trình cá nhân, chấm điểm viết bằng AI và ôn thẻ SRS tự động."}
-        </p>
-        <div className="gs-hero-actions">
-          <button
-            type="button"
-            className="gs-hero-btn-white"
-            onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}
-          >
-            {myPrimaryPath ? "Tiếp tục lộ trình" : "Lộ trình học"}
-          </button>
-          <button
-            type="button"
-            className="gs-hero-btn-glass"
-            onClick={() => openSub({ type: "practice", title: "Luyện tập cùng AI" })}
-          >
-            AI Chấm viết & SRS
-          </button>
-        </div>
-      </section>
-
-      {/* 2. Từ vựng cốt lõi — Dữ liệu sống từ GET /api/v1/sections */}
-      <section className="gs-section">
+      {/* 1. Từ vựng cốt lõi — Dữ liệu sống từ GET /api/v1/sections */}
+      <section className="gs-section" style={{ marginTop: 4 }}>
         <div className="gs-section-head">
           <h2 className="gs-section-title">Từ vựng Tiếng Anh</h2>
           <button
@@ -634,10 +601,10 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
         </div>
       </section>
 
-      {/* 3. Phần học bổ sung / Tự tạo (cho phép thêm phần học mới) */}
+      {/* 2. Lộ trình & Luyện tập AI (phẳng, tối giản, không banner đỏ lớn) */}
       <section className="gs-section">
         <div className="gs-section-head">
-          <h2 className="gs-section-title">Phần học mở rộng</h2>
+          <h2 className="gs-section-title">Lộ trình & Luyện tập</h2>
           <button
             type="button"
             className="gs-see-all"
@@ -646,52 +613,66 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
             + Thêm phần học
           </button>
         </div>
-        {customSections.length > 0 ? (
-          <div className="gs-list-group" style={{ marginBottom: 14 }}>
-            {customSections.map((sec, idx) => (
-              <button
-                key={sec.id}
-                type="button"
-                className="gs-list-row"
-                onClick={() => openSub({ type: "vocab", title: sec.label, item: sec })}
-              >
-                <span className="gs-row-num">0{idx + 1}</span>
-                <div className="gs-row-body">
-                  <h3 className="gs-row-title">{sec.label}</h3>
-                  <p className="gs-row-desc">{sec.subtitle}</p>
-                </div>
-                <IconChevronRight />
-              </button>
-            ))}
-          </div>
-        ) : (
+        <div className="gs-list-group">
           <button
             type="button"
-            className="gs-strip"
-            onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
+            className="gs-list-row"
+            onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}
           >
-            <div>
-              <h3 className="gs-strip-title">Kho đề thi thử miễn phí</h3>
-              <p className="gs-strip-desc">TOEIC, IELTS & ngữ pháp — chấm điểm tức thì</p>
+            <span className="gs-row-num" style={{ color: "#FF3B30" }}>
+              {myPrimaryPath ? `${myPrimaryPath.progressPercent}%` : "01"}
+            </span>
+            <div className="gs-row-body">
+              <h3 className="gs-row-title">{myPrimaryPath ? myPrimaryPath.title : "Lộ trình học tập"}</h3>
+              <p className="gs-row-desc">
+                {myPrimaryPath
+                  ? `Đã xong ${myPrimaryPath.completedLessons}/${myPrimaryPath.totalLessons} bài · ${myPrimaryPath.dailyGoalMinutes} phút/ngày`
+                  : "Chọn lộ trình có sẵn hoặc tự tạo lộ trình cá nhân"}
+              </p>
             </div>
-            <span className="gs-strip-link">Thi ngay →</span>
+            <IconChevronRight />
           </button>
-        )}
+          <button
+            type="button"
+            className="gs-list-row"
+            onClick={() => openSub({ type: "practice", title: "Luyện tập cùng AI" })}
+          >
+            <span className="gs-row-num">02</span>
+            <div className="gs-row-body">
+              <h3 className="gs-row-title">AI Chấm viết, Nghe chép & SRS</h3>
+              <p className="gs-row-desc">Chấm điểm bài viết, nghe chép chính tả và ôn thẻ từ</p>
+            </div>
+            <IconChevronRight />
+          </button>
+          {customSections.map((sec, idx) => (
+            <button
+              key={sec.id}
+              type="button"
+              className="gs-list-row"
+              onClick={() => openSub({ type: "vocab", title: sec.label, item: sec })}
+            >
+              <span className="gs-row-num">0{idx + 3}</span>
+              <div className="gs-row-body">
+                <h3 className="gs-row-title">{sec.label}</h3>
+                <p className="gs-row-desc">{sec.subtitle}</p>
+              </div>
+              <IconChevronRight />
+            </button>
+          ))}
+        </div>
       </section>
 
-      {customSections.length > 0 && (
-        <button
-          type="button"
-          className="gs-strip"
-          onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
-        >
-          <div>
-            <h3 className="gs-strip-title">Kho đề thi thử miễn phí</h3>
-            <p className="gs-strip-desc">TOEIC, IELTS & ngữ pháp — chấm điểm tức thì</p>
-          </div>
-          <span className="gs-strip-link">Thi ngay →</span>
-        </button>
-      )}
+      <button
+        type="button"
+        className="gs-strip"
+        onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
+      >
+        <div>
+          <h3 className="gs-strip-title">Kho đề thi thử miễn phí</h3>
+          <p className="gs-strip-desc">TOEIC, IELTS & ngữ pháp — chấm điểm tức thì</p>
+        </div>
+        <span className="gs-strip-link">Thi ngay →</span>
+      </button>
 
       {/* 4. Ngữ pháp cốt lõi */}
       <section className="gs-section">
