@@ -2,7 +2,7 @@ import React from "react";
 import redaiLogo from "../assets/redai-logo.jpg";
 import { IconBack } from "./Icons";
 
-export function MainHeader({ isLoggedIn, onOpenLogin }) {
+export function MainHeader() {
   return (
     <header className="gs-header">
       <div className="gs-brand">
@@ -14,25 +14,6 @@ export function MainHeader({ isLoggedIn, onOpenLogin }) {
           <span className="gs-brand-sub">Học tiếng Anh mỗi ngày</span>
         </div>
       </div>
-      {!isLoggedIn && (
-        <button
-          type="button"
-          onClick={onOpenLogin}
-          style={{
-            height: 30,
-            padding: "0 11px",
-            borderRadius: 999,
-            background: "#FFF0EF",
-            color: "#FF3B30",
-            fontSize: 12,
-            fontWeight: 700,
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
-        >
-          Đăng nhập
-        </button>
-      )}
     </header>
   );
 }

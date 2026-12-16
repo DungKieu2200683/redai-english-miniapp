@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { apiRequest, friendlyError } from "../services/apiClient";
+import { linkZaloAccountFlow } from "../services/zaloAuthService";
 import { IconChevronRight, IconShield, IconUser } from "../components/Icons";
 import { SubpageHeader } from "../components/AppHeader";
 import Admin from "../components/Admin";
@@ -7,6 +8,8 @@ import Admin from "../components/Admin";
 export default function AccountPage({
   token,
   user,
+  onZaloLinked,
+  onOpenSystemLogin,
   onPromptLogin,
   onLogout,
   onOpenPolicy,
@@ -16,6 +19,25 @@ export default function AccountPage({
   const [progress, setProgress] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function handleDirectLinkZalo() {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await linkZaloAccountFlow();
+      onZaloLinked(res);
+    } catch (err) {
+      if (err?.message === "ZALO_PERMISSION_DENIED") {
+        setError("Bạn đã từ chối cấp quyền Zalo. Bạn có thể bấm lại hoặc chọn Đăng nhập hệ thống.");
+      } else if (err?.message === "ZALO_ENV_ONLY") {
+        setError("Vui lòng mở ứng dụng trên Zalo để liên kết tài khoản Zalo.");
+      } else {
+        setError("Chưa thể liên kết Zalo lúc này. Vui lòng dùng Đăng nhập hệ thống.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function openProgress() {
     if (!token) {
@@ -63,8 +85,7 @@ export default function AccountPage({
         <div className="gs-px">
           {error && <div className="gs-alert-error" style={{ margin: "0 0 12px" }}>{error}</div>}
           <div className="gs-card">
-            <span className="gs-chip brand">THÀNH TÍCH</span>
-            <h2 style={{ margin: "8px 0 4px", fontSize: 18 }}>
+            <h2 style={{ margin: "0 0 4px", fontSize: 17 }}>
               Đã hoàn thành {progress ? progress.length : 0} bài học
             </h2>
             <p style={{ margin: 0, fontSize: 13.5, color: "#667085" }}>
@@ -72,9 +93,6 @@ export default function AccountPage({
             </p>
           </div>
           {busy && !progress && <div className="gs-card">Đang tải tiến độ…</div>}
-          {progress && progress.length === 0 && (
-            <div className="gs-card">Bạn chưa hoàn thành bài học nào.</div>
-          )}
           {progress && progress.length > 0 && (
             <div className="gs-list-group" style={{ margin: 0 }}>
               {progress.map((item, idx) => (
@@ -97,63 +115,96 @@ export default function AccountPage({
     );
   }
 
+  const isAuthenticated = Boolean(token || user?.zaloLinked);
+
   return (
     <div>
-      {/* Hồ sơ chuẩn duyệt Zalo: Chưa đăng nhập hiển thị Khách vãng lai */}
+      {error && <div className="gs-alert-error">{error}</div>}
+
+      {/* Khối hồ sơ tối giản: Khách vãng lai + 2 nút độc lập rõ ràng */}
       <div className="gs-px" style={{ marginBottom: 14 }}>
         <div className="gs-card" style={{ marginBottom: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: 16,
-                background: token ? "#FF3B30" : "#F2F4F7",
-                color: token ? "#FFFFFF" : "#667085",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <IconUser />
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <strong style={{ fontSize: 16.5 }}>
-                  {token ? (user?.name || user?.email || "Học viên RedAI") : "Khách vãng lai"}
-                </strong>
-                <span className={`gs-chip ${token ? "brand" : ""}`}>
-                  {token ? (user?.role === "admin" ? "Quản trị viên" : "Thành viên") : "Chưa đăng nhập"}
-                </span>
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt=""
+                referrerPolicy="no-referrer"
+                style={{ width: 48, height: 48, borderRadius: 14, objectFit: "cover", flexShrink: 0 }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 14,
+                  background: isAuthenticated ? "#FF3B30" : "#F2F4F7",
+                  color: isAuthenticated ? "#FFFFFF" : "#667085",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <IconUser />
               </div>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#667085" }}>
+            )}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong style={{ fontSize: 16, display: "block" }}>
+                {isAuthenticated ? (user?.name || user?.email || "Học viên RedAI") : "Khách vãng lai"}
+              </strong>
+              <span style={{ fontSize: 12.5, color: "#667085" }}>
                 {token
-                  ? "Tài khoản đã đồng bộ tiến độ học tập."
-                  : "Bạn đang trải nghiệm chế độ Khách vãng lai. Đăng nhập để lưu tiến độ học."}
-              </p>
+                  ? user?.role === "admin"
+                    ? "Quản trị viên hệ thống"
+                    : "Đã đăng nhập hệ thống"
+                  : user?.zaloLinked
+                  ? "Đã liên kết tài khoản Zalo"
+                  : "Chế độ khách · Chưa liên kết tài khoản"}
+              </span>
             </div>
           </div>
 
-          {!token && (
+          {!isAuthenticated && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
+              <button
+                type="button"
+                className="gs-btn-zalo"
+                disabled={busy}
+                onClick={handleDirectLinkZalo}
+              >
+                {busy ? "Đang mở xác thực Zalo…" : "Liên kết tài khoản Zalo"}
+              </button>
+              <button
+                type="button"
+                className="gs-btn-primary"
+                disabled={busy}
+                onClick={onOpenSystemLogin}
+              >
+                Đăng nhập hệ thống
+              </button>
+            </div>
+          )}
+
+          {!token && user?.zaloLinked && (
             <button
               type="button"
               className="gs-btn-primary"
               style={{ marginTop: 14 }}
-              onClick={() => onPromptLogin("Chọn Đăng nhập nhanh bằng Zalo hoặc Tài khoản RedAI.")}
+              onClick={onOpenSystemLogin}
             >
-              Đăng nhập / Liên kết tài khoản
+              Đăng nhập hệ thống
             </button>
           )}
         </div>
       </div>
 
-      {/* Menu phẳng 1 khối duy nhất (Settings List chuẩn Apple/Zalo) */}
+      {/* Menu tối giản 1 khối duy nhất */}
       <div className="gs-list-group">
         <button type="button" className="gs-list-row" onClick={openProgress}>
           <div className="gs-row-body">
             <div className="gs-row-title">Tiến độ học tập</div>
-            <p className="gs-row-desc">Xem danh sách bài học đã hoàn thành</p>
+            <p className="gs-row-desc">Các bài học đã hoàn thành</p>
           </div>
           <IconChevronRight />
         </button>
@@ -169,7 +220,7 @@ export default function AccountPage({
           >
             <div className="gs-row-body">
               <div className="gs-row-title">Quản trị nội dung</div>
-              <p className="gs-row-desc">Thêm và chỉnh sửa lộ trình, từ vựng, bài tập</p>
+              <p className="gs-row-desc">Quản lý lộ trình, từ vựng và bài tập</p>
             </div>
             <IconChevronRight />
           </button>
@@ -180,16 +231,14 @@ export default function AccountPage({
             <div className="gs-row-title" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <IconShield /> Điều khoản & Chính sách bảo mật
             </div>
-            <p className="gs-row-desc">Quy định sử dụng và bảo vệ dữ liệu cá nhân</p>
           </div>
           <IconChevronRight />
         </button>
 
-        {token && (
+        {isAuthenticated && (
           <button type="button" className="gs-list-row" onClick={onLogout}>
             <div className="gs-row-body">
               <div className="gs-row-title" style={{ color: "#D92D20" }}>Đăng xuất</div>
-              <p className="gs-row-desc">Chuyển về chế độ Khách vãng lai</p>
             </div>
           </button>
         )}

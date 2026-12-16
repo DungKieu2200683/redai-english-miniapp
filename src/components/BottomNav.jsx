@@ -22,9 +22,7 @@ export default function BottomNav({ activeTab, onChange, disabled }) {
             className={`gs-nav-item ${isActive ? "active" : ""}`}
             onClick={() => onChange(id)}
           >
-            <span className="gs-nav-icon-pill">
-              <Icon />
-            </span>
+            <Icon />
             <span>{label}</span>
           </button>
         );
