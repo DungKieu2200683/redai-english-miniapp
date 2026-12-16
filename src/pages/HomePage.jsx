@@ -92,10 +92,10 @@ function ProgressRing({ percent = 0 }) {
 }
 
 const PACK_STYLES = [
-  { accent: "#FF3B30", soft: "#FFF1F0", Icon: IconBookOpen, pct: 68 },
-  { accent: "#059669", soft: "#ECFDF5", Icon: IconGradCap, pct: 45 },
-  { accent: "#D97706", soft: "#FFFBEB", Icon: IconBolt, pct: 55 },
-  { accent: "#2563EB", soft: "#EFF6FF", Icon: IconSparkle, pct: 40 },
+  { accent: "#FF3B30", soft: "#FFF1F0", Icon: IconBookOpen },
+  { accent: "#059669", soft: "#ECFDF5", Icon: IconGradCap },
+  { accent: "#D97706", soft: "#FFFBEB", Icon: IconBolt },
+  { accent: "#2563EB", soft: "#EFF6FF", Icon: IconSparkle },
 ];
 
 const GRAMMAR_ACCENTS = ["#FF3B30", "#059669", "#D97706", "#2563EB"];
@@ -110,12 +110,16 @@ function mapSectionsToCatalog(sections) {
 
   for (const s of sections || []) {
     const items = Array.isArray(s.items) ? s.items : [];
+    const realTotal = items.length || Number(s.itemCount || 0);
+    const doneCount = Number(s.progress?.completedItems || 0);
+    const progressPct = realTotal > 0 ? Math.min(100, Math.round((doneCount / realTotal) * 100)) : 0;
     if (s.type === "vocab_pack") {
       packs.push({
         id: s.id,
         label: s.title,
         subtitle: s.subtitle || "",
         badge: s.badge || "VOCAB",
+        progressPct,
         words: items.map((i) => ({
           id: i.id,
           word: i.title,
@@ -129,7 +133,8 @@ function mapSectionsToCatalog(sections) {
       topics.push({
         id: s.id,
         name: s.title,
-        count: Number(s.metadata?.displayCount || items.length || s.itemCount || 0),
+        count: realTotal,
+        progressPct,
         words: items.map((i) => ({
           id: i.id,
           word: i.title,
@@ -189,7 +194,7 @@ function mapSectionsToCatalog(sections) {
   return { packs, topics, grammars, exams, tips, customs };
 }
 
-export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp, onSubHeaderChange }) {
+export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp, onStatsUpdated, onSubHeaderChange }) {
   const [view, setView] = useState(null);
   const [vocabPacks, setVocabPacks] = useState(VOCAB_PACKS);
   const [vocabTopics, setVocabTopics] = useState(VOCAB_TOPICS);
@@ -265,12 +270,14 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
   async function recordSectionProgress(sectionId, completedItems = 1, totalItems = 1, score = 0) {
     if (!token || !sectionId) return;
     try {
-      await apiRequest(`/api/v1/sections/${encodeURIComponent(sectionId)}/progress`, {
+      const res = await apiRequest(`/api/v1/sections/${encodeURIComponent(sectionId)}/progress`, {
         method: "POST",
         token,
         auth: true,
         body: { completedItems, totalItems, score, xpEarned: 10, wordsLearned: 1 },
       });
+      if (res?.stats) onStatsUpdated?.(res.stats);
+      loadBackendCatalog();
     } catch {}
   }
 
@@ -441,7 +448,7 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
           pack={pack}
           token={token}
           onPromptLogin={onPromptLogin}
-          onAddXp={onAddXp}
+          onAddXp={token ? undefined : onAddXp}
           onRecordProgress={recordSectionProgress}
           onWordsChanged={loadBackendCatalog}
           onNotice={onNotice}
@@ -681,14 +688,14 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
                   <span className="gs-tile-icon-badge">
                     <TileIcon />
                   </span>
-                  <span className="gs-vocab-tile-count">{pack.words.length} mẫu</span>
+                  <span className="gs-vocab-tile-count">{pack.words.length} từ</span>
                 </div>
                 <div>
                   <h3 className="gs-vocab-tile-name">{pack.label}</h3>
                   <p className="gs-vocab-tile-sub">{pack.subtitle}</p>
                 </div>
                 <div className="gs-tile-bar" aria-hidden="true">
-                  <span style={{ width: `${st.pct}%` }} />
+                  <span style={{ width: `${pack.progressPct || 0}%` }} />
                 </div>
               </button>
             );

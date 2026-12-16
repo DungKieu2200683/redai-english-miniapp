@@ -13,7 +13,7 @@ const LEVELS = [
 
 const WAVE_BARS = [8, 16, 12, 22, 14, 20, 9, 18, 24, 14, 10, 19, 15, 21, 11, 16, 8, 13];
 
-export default function ListeningPage({ token, onAddXp }) {
+export default function ListeningPage({ token, onAddXp, onStatsUpdated }) {
   const [lessons, setLessons] = useState(LISTENING_LESSONS);
   const [sectionId, setSectionId] = useState("listening-core");
   const [query, setQuery] = useState("");
@@ -58,14 +58,17 @@ export default function ListeningPage({ token, onAddXp }) {
     if (!playedIds[item.id]) {
       const nextCount = Object.keys(playedIds).length + 1;
       setPlayedIds((p) => ({ ...p, [item.id]: true }));
-      onAddXp?.({ xp: 10, words: 1 });
       if (token) {
         apiRequest(`/api/v1/sections/${encodeURIComponent(sectionId)}/progress`, {
           method: "POST",
           token,
           auth: true,
           body: { completedItems: nextCount, totalItems: lessons.length, xpEarned: 10, wordsLearned: 1 },
-        }).catch(() => {});
+        })
+          .then((res) => {
+            if (res?.stats) onStatsUpdated?.(res.stats);
+          })
+          .catch(() => onAddXp?.({ xp: 10, words: 1 }));
       }
     }
   }

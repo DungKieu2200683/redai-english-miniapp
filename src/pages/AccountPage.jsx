@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { apiRequest, friendlyError } from "../services/apiClient";
 import { linkZaloAccountFlow } from "../services/zaloAuthService";
 import { IconChevronRight, IconShield, IconUser } from "../components/Icons";
@@ -12,19 +12,34 @@ export default function AccountPage({
   onOpenSystemLogin,
   onPromptLogin,
   onProfileUpdated,
+  onStatsUpdated,
   onLogout,
   onOpenPolicy,
   onSubHeaderChange,
 }) {
   const [subView, setSubView] = useState(null);
   const [progress, setProgress] = useState(null);
+  const [overview, setOverview] = useState(null);
   const [editName, setEditName] = useState(user?.name || "");
   const [editPhone, setEditPhone] = useState(user?.phone || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [savedMsg, setSavedMsg] = useState("");
 
-  const stats = user?.stats || { xp: 0, streakDays: 1, wordsLearned: 0, gamesPlayed: 0 };
+  useEffect(() => {
+    if (!token) {
+      setOverview(null);
+      return;
+    }
+    apiRequest("/api/v1/me/overview", { token, auth: true })
+      .then((res) => {
+        setOverview(res);
+        if (res?.stats) onStatsUpdated?.(res.stats);
+      })
+      .catch(() => {});
+  }, [token]);
+
+  const stats = overview?.stats || user?.stats || { xp: 0, streakDays: 1, wordsLearned: 0, gamesPlayed: 0 };
   const level = Math.floor(stats.xp / 120) + 1;
   const xpInLevel = stats.xp % 120;
   const xpPct = Math.min(100, Math.round((xpInLevel / 120) * 100));
@@ -59,8 +74,15 @@ export default function AccountPage({
     setBusy(true);
     setError("");
     try {
-      const data = await apiRequest("/api/v1/me/progress", { token, auth: true });
-      setProgress(data.completedLessons || []);
+      const [progData, ovData] = await Promise.all([
+        apiRequest("/api/v1/me/progress", { token, auth: true }),
+        apiRequest("/api/v1/me/overview", { token, auth: true }).catch(() => null),
+      ]);
+      setProgress(progData.completedLessons || []);
+      if (ovData) {
+        setOverview(ovData);
+        if (ovData.stats) onStatsUpdated?.(ovData.stats);
+      }
     } catch (err) {
       setError(friendlyError(err));
     } finally {
@@ -165,7 +187,7 @@ export default function AccountPage({
           </div>
           {busy && !progress && <div className="gs-card">Đang tải tiến độ…</div>}
           {progress && progress.length > 0 && (
-            <div className="gs-list-group">
+            <div className="gs-list-group" style={{ margin: "0 0 14px" }}>
               {progress.map((item, idx) => (
                 <div className="gs-list-row" key={item.lessonId || idx}>
                   <span className="gs-row-num">0{idx + 1}</span>
@@ -178,6 +200,44 @@ export default function AccountPage({
                 </div>
               ))}
             </div>
+          )}
+
+          {Array.isArray(overview?.recentSections) && overview.recentSections.length > 0 && (
+            <>
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: "#64748B", margin: "12px 0 8px" }}>PHẦN HỌC GẦN ĐÂY</div>
+              <div className="gs-list-group" style={{ margin: "0 0 14px" }}>
+                {overview.recentSections.map((sec, idx) => (
+                  <div className="gs-list-row" key={sec.sectionId || idx}>
+                    <span className="gs-row-num">{sec.completedItems}/{sec.totalItems}</span>
+                    <div className="gs-row-body">
+                      <div className="gs-row-title">{sec.title}</div>
+                      <p className="gs-row-desc">
+                        {sec.lastStudiedAt ? new Date(sec.lastStudiedAt).toLocaleString("vi-VN") : ""}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {Array.isArray(overview?.recentGames) && overview.recentGames.length > 0 && (
+            <>
+              <div style={{ fontSize: 12.5, fontWeight: 800, color: "#64748B", margin: "12px 0 8px" }}>TRÒ CHƠI GẦN ĐÂY</div>
+              <div className="gs-list-group" style={{ margin: 0 }}>
+                {overview.recentGames.map((g, idx) => (
+                  <div className="gs-list-row" key={g.id || idx}>
+                    <span className="gs-row-num">+{g.xpEarned}</span>
+                    <div className="gs-row-body">
+                      <div className="gs-row-title">{g.gameId} · {g.score}/{g.totalQuestions} câu đúng</div>
+                      <p className="gs-row-desc">
+                        {g.createdAt ? new Date(g.createdAt).toLocaleString("vi-VN") : ""}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>

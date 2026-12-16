@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MainHeader } from "./components/AppHeader";
 import BottomNav from "./components/BottomNav";
 import LegalPolicyModal from "./components/LegalPolicyModal";
@@ -57,6 +57,24 @@ export default function MainApp() {
     saveSession(token, nextUser);
   }
 
+  function handleStatsUpdated(stats) {
+    if (!stats) return;
+    setUser((prev) => {
+      const nextUser = { ...(prev || {}), stats };
+      saveSession(token, nextUser);
+      return nextUser;
+    });
+  }
+
+  useEffect(() => {
+    if (!token) return;
+    apiRequest("/api/v1/me/overview", { token, auth: true })
+      .then((res) => {
+        if (res?.stats) handleStatsUpdated(res.stats);
+      })
+      .catch(() => {});
+  }, [token]);
+
   async function handleAddXp({ xp = 0, words = 0, games = 0 }) {
     if (!token) return;
     try {
@@ -66,11 +84,7 @@ export default function MainApp() {
         auth: true,
         body: { xp, words, games },
       });
-      if (res?.stats) {
-        const nextUser = { ...(user || {}), stats: res.stats };
-        setUser(nextUser);
-        saveSession(token, nextUser);
-      }
+      if (res?.stats) handleStatsUpdated(res.stats);
     } catch {}
   }
 
@@ -110,16 +124,24 @@ export default function MainApp() {
                 onPromptLogin={openLoginModal}
                 onNotice={setNotice}
                 onAddXp={handleAddXp}
+                onStatsUpdated={handleStatsUpdated}
                 onSubHeaderChange={setSubHeaderTitle}
               />
             )}
 
             {activeTab === "chat" && <ChatPage />}
 
-            {activeTab === "listening" && <ListeningPage token={token} onAddXp={handleAddXp} />}
+            {activeTab === "listening" && (
+              <ListeningPage token={token} onAddXp={handleAddXp} onStatsUpdated={handleStatsUpdated} />
+            )}
 
             {activeTab === "games" && (
-              <GamesPage token={token} onAddXp={handleAddXp} onSubHeaderChange={setSubHeaderTitle} />
+              <GamesPage
+                token={token}
+                onAddXp={handleAddXp}
+                onStatsUpdated={handleStatsUpdated}
+                onSubHeaderChange={setSubHeaderTitle}
+              />
             )}
 
             {activeTab === "account" && (
@@ -130,6 +152,7 @@ export default function MainApp() {
                 onOpenSystemLogin={() => setSystemLoginOpen(true)}
                 onPromptLogin={openLoginModal}
                 onProfileUpdated={handleProfileUpdated}
+                onStatsUpdated={handleStatsUpdated}
                 onLogout={handleLogout}
                 onOpenPolicy={() => setPolicyOpen(true)}
                 onSubHeaderChange={setSubHeaderTitle}

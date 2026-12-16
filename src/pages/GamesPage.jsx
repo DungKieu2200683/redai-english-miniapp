@@ -10,13 +10,38 @@ const GAMES = [
   { id: "tense-challenge", title: "Tense Challenge", desc: "Thử thách chia thì tiếng Anh chuẩn xác", tag: "Ngữ pháp", items: GAME_TENSE_CHALLENGE, timed: false },
 ];
 
-export default function GamesPage({ token, onAddXp, onSubHeaderChange }) {
+export default function GamesPage({ token, onAddXp, onStatsUpdated, onSubHeaderChange }) {
+  const [games, setGames] = useState(GAMES);
   const [activeGame, setActiveGame] = useState(null);
   const [idx, setIdx] = useState(0);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(30);
   const [done, setDone] = useState(false);
   const [picked, setPicked] = useState("");
+
+  useEffect(() => {
+    apiRequest("/api/v1/sections?type=game&includeItems=true", { token })
+      .then((res) => {
+        if (Array.isArray(res?.sections) && res.sections.length > 0) {
+          const liveGames = res.sections
+            .filter((s) => Array.isArray(s.items) && s.items.length > 0)
+            .map((s) => ({
+              id: s.id,
+              title: s.title,
+              desc: s.subtitle || "",
+              tag: s.badge || "Trò chơi",
+              timed: Boolean(s.metadata?.timed),
+              items: s.items.map((it) => ({
+                q: it.title,
+                options: Array.isArray(it.extra?.options) ? it.extra.options : [],
+                a: it.extra?.answer || "",
+              })),
+            }));
+          if (liveGames.length > 0) setGames(liveGames);
+        }
+      })
+      .catch(() => {});
+  }, [token]);
 
   useEffect(() => {
     if (!activeGame?.timed || done) return;
@@ -57,9 +82,14 @@ export default function GamesPage({ token, onAddXp, onSubHeaderChange }) {
           totalQuestions: activeGame.items.length,
           xpEarned: earnedXp,
         },
-      }).catch(() => {});
+      })
+        .then((res) => {
+          if (res?.stats) onStatsUpdated?.(res.stats);
+        })
+        .catch(() => {
+          onAddXp?.({ xp: earnedXp, games: 1 });
+        });
     }
-    onAddXp?.({ xp: earnedXp, games: 1 });
   }
 
   function handleAnswer(opt) {
@@ -147,7 +177,7 @@ export default function GamesPage({ token, onAddXp, onSubHeaderChange }) {
           type="button"
           className="gs-btn-primary"
           style={{ position: "relative", zIndex: 2, height: 42 }}
-          onClick={() => startGame(GAMES[2])}
+          onClick={() => startGame(games[games.length - 1] || games[0])}
         >
           Bắt đầu thử thách
         </button>
@@ -157,7 +187,7 @@ export default function GamesPage({ token, onAddXp, onSubHeaderChange }) {
         <h2 className="gs-section-title">Trò chơi phản xạ</h2>
       </div>
       <div className="gs-list-group">
-        {GAMES.map((g, idx) => (
+        {games.map((g, idx) => (
           <button key={g.id} type="button" className="gs-list-row" onClick={() => startGame(g)}>
             <span className="gs-row-num">0{idx + 1}</span>
             <div className="gs-row-body">
