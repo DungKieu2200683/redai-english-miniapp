@@ -16,7 +16,7 @@ export default function AccountPage({
   onOpenPolicy,
   onSubHeaderChange,
 }) {
-  const [subView, setSubView] = useState(null); // 'progress' | 'edit' | 'admin'
+  const [subView, setSubView] = useState(null);
   const [progress, setProgress] = useState(null);
   const [editName, setEditName] = useState(user?.name || "");
   const [editPhone, setEditPhone] = useState(user?.phone || "");
@@ -156,10 +156,10 @@ export default function AccountPage({
         <div className="gs-px">
           {error && <div className="gs-alert-error" style={{ margin: "0 0 12px" }}>{error}</div>}
           <div className="gs-card">
-            <h2 style={{ margin: "0 0 4px", fontSize: 17 }}>
+            <h2 style={{ margin: "0 0 4px", fontSize: 18 }}>
               Đã hoàn thành {progress ? progress.length : 0} bài học
             </h2>
-            <p style={{ margin: 0, fontSize: 13.5, color: "#667085" }}>
+            <p style={{ margin: 0, fontSize: 13.5, color: "#64748B" }}>
               Tổng điểm tích lũy: {stats.xp} XP · Cấp độ Lv.{level}
             </p>
           </div>
@@ -168,6 +168,7 @@ export default function AccountPage({
             <div className="gs-list-group">
               {progress.map((item, idx) => (
                 <div className="gs-list-row" key={item.lessonId || idx}>
+                  <span className="gs-row-num">0{idx + 1}</span>
                   <div className="gs-row-body">
                     <div className="gs-row-title">Bài học #{idx + 1} đã hoàn thành</div>
                     {item.completedAt && (
@@ -189,24 +190,24 @@ export default function AccountPage({
     <div>
       {error && <div className="gs-alert-error">{error}</div>}
 
-      {/* Hồ sơ phẳng: Khách vãng lai hoặc Học viên có XP/Level/Streak */}
-      <div className="gs-px" style={{ paddingBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      {/* Apple Account style profile header */}
+      <div className="gs-px" style={{ paddingBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {user?.avatar ? (
             <img
               src={user.avatar}
               alt=""
               referrerPolicy="no-referrer"
-              style={{ width: 52, height: 52, borderRadius: 16, objectFit: "cover", flexShrink: 0 }}
+              style={{ width: 60, height: 60, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
             />
           ) : (
             <div
               style={{
-                width: 52,
-                height: 52,
-                borderRadius: 16,
-                background: isAuthenticated ? "#FF3B30" : "#F2F4F7",
-                color: isAuthenticated ? "#FFFFFF" : "#667085",
+                width: 60,
+                height: 60,
+                borderRadius: "50%",
+                background: isAuthenticated ? "#FF3B30" : "#ECEEF2",
+                color: isAuthenticated ? "#FFFFFF" : "#64748B",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -217,49 +218,47 @@ export default function AccountPage({
             </div>
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <strong style={{ fontSize: 16.5, display: "block" }}>
+            <strong style={{ fontSize: 19, fontWeight: 800, letterSpacing: -0.3, display: "block" }}>
               {isAuthenticated ? (user?.name || user?.email || "Học viên RedAI") : "Khách vãng lai"}
             </strong>
-            <span style={{ fontSize: 12.5, color: "#667085" }}>
+            <span style={{ fontSize: 13, color: "#64748B" }}>
               {isAuthenticated ? `Cấp độ Lv.${level} · ${stats.xp} XP` : "Chế độ khách · Chưa liên kết tài khoản"}
             </span>
           </div>
         </div>
 
-        {/* Thanh tiến độ XP + 4 chỉ số gọn trên 1 hàng phẳng khi đã đăng nhập */}
         {isAuthenticated && (
-          <div style={{ marginTop: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#667085", marginBottom: 6 }}>
+          <div style={{ marginTop: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748B", marginBottom: 6 }}>
               <span>Tiến độ lên Lv.{level + 1}</span>
-              <strong>{xpInLevel} / 120 XP</strong>
+              <strong style={{ color: "#0F172A" }}>{xpInLevel} / 120 XP</strong>
             </div>
-            <div style={{ height: 6, borderRadius: 999, background: "#F2F4F7", overflow: "hidden" }}>
+            <div style={{ height: 6, borderRadius: 999, background: "#ECEEF2", overflow: "hidden" }}>
               <div style={{ height: "100%", width: `${xpPct}%`, background: "#FF3B30", borderRadius: 999 }} />
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginTop: 14, textAlign: "center" }}>
-              <div>
-                <strong style={{ fontSize: 16, display: "block" }}>{stats.streakDays}</strong>
-                <span style={{ fontSize: 11.5, color: "#667085" }}>Streak</span>
+            <div className="gs-stat-strip">
+              <div className="gs-stat-cell">
+                <span className="gs-stat-val">{stats.streakDays}</span>
+                <span className="gs-stat-lbl">Streak</span>
               </div>
-              <div>
-                <strong style={{ fontSize: 16, display: "block" }}>{stats.gamesPlayed}</strong>
-                <span style={{ fontSize: 11.5, color: "#667085" }}>Trò chơi</span>
+              <div className="gs-stat-cell">
+                <span className="gs-stat-val">{stats.gamesPlayed}</span>
+                <span className="gs-stat-lbl">Trò chơi</span>
               </div>
-              <div>
-                <strong style={{ fontSize: 16, display: "block" }}>{stats.wordsLearned}</strong>
-                <span style={{ fontSize: 11.5, color: "#667085" }}>Từ học</span>
+              <div className="gs-stat-cell">
+                <span className="gs-stat-val">{stats.wordsLearned}</span>
+                <span className="gs-stat-lbl">Từ học</span>
               </div>
-              <div>
-                <strong style={{ fontSize: 16, display: "block", color: "#FF3B30" }}>{stats.xp}</strong>
-                <span style={{ fontSize: 11.5, color: "#667085" }}>XP</span>
+              <div className="gs-stat-cell">
+                <span className="gs-stat-val" style={{ color: "#FF3B30" }}>{stats.xp}</span>
+                <span className="gs-stat-lbl">XP</span>
               </div>
             </div>
           </div>
         )}
 
-        {/* 2 nút đăng nhập tách biệt chuẩn Zalo khi là Khách vãng lai */}
         {!isAuthenticated && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
             <button type="button" className="gs-btn-zalo" disabled={busy} onClick={handleDirectLinkZalo}>
               {busy ? "Đang mở xác thực Zalo…" : "Liên kết tài khoản Zalo"}
             </button>
@@ -270,15 +269,13 @@ export default function AccountPage({
         )}
 
         {!token && user?.zaloLinked && (
-          <button type="button" className="gs-btn-primary" style={{ marginTop: 14 }} onClick={onOpenSystemLogin}>
+          <button type="button" className="gs-btn-primary" style={{ marginTop: 16 }} onClick={onOpenSystemLogin}>
             Đăng nhập hệ thống
           </button>
         )}
       </div>
 
-      <div className="gs-section-divider" />
-
-      {/* Danh mục phẳng tràn viền */}
+      {/* Menu tối giản */}
       <div className="gs-list-group">
         {token && (
           <button

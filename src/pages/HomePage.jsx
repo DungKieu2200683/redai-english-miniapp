@@ -7,16 +7,16 @@ import { SubpageHeader } from "../components/AppHeader";
 import ExplorePage from "./ExplorePage";
 import PracticePage from "./PracticePage";
 
-function IconBookLine() {
+function IconBookOpen() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
     </svg>
   );
 }
 
-export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSubHeaderChange }) {
+export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp, onSubHeaderChange }) {
   const [view, setView] = useState(null);
   const [selectedTest, setSelectedTest] = useState(MOCK_TESTS[0]);
   const [quizAnswers, setQuizAnswers] = useState({});
@@ -35,42 +35,41 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
     onSubHeaderChange?.(null);
   }
 
-  // Subpage: Tất cả 14 chủ đề từ vựng
+  // Subpage: Tất cả 14 chủ đề từ vựng (Lưới 2 cột thoáng đẹp)
   if (view?.type === "all-vocab") {
     const totalWords = VOCAB_TOPICS.reduce((sum, t) => sum + t.count, 0);
     return (
       <div>
         <SubpageHeader title="Tất cả từ vựng" onBack={closeSub} />
-        <div className="gs-px" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 14 }}>
-          <div className="gs-card" style={{ marginBottom: 0, textAlign: "center", padding: 10 }}>
-            <strong style={{ fontSize: 16, color: "#FF3B30" }}>{totalWords.toLocaleString("vi-VN")}</strong>
-            <div style={{ fontSize: 11.5, color: "#667085" }}>Từ vựng</div>
-          </div>
-          <div className="gs-card" style={{ marginBottom: 0, textAlign: "center", padding: 10 }}>
-            <strong style={{ fontSize: 16 }}>{VOCAB_TOPICS.length}</strong>
-            <div style={{ fontSize: 11.5, color: "#667085" }}>Chủ đề</div>
-          </div>
-          <div className="gs-card" style={{ marginBottom: 0, textAlign: "center", padding: 10 }}>
-            <strong style={{ fontSize: 16 }}>MP3</strong>
-            <div style={{ fontSize: 11.5, color: "#667085" }}>Phát âm</div>
+        <div className="gs-px" style={{ marginBottom: 16 }}>
+          <div className="gs-stat-strip" style={{ marginTop: 0, gridTemplateColumns: "repeat(3, 1fr)" }}>
+            <div className="gs-stat-cell">
+              <span className="gs-stat-val" style={{ color: "#FF3B30" }}>{totalWords.toLocaleString("vi-VN")}</span>
+              <span className="gs-stat-lbl">Từ vựng</span>
+            </div>
+            <div className="gs-stat-cell">
+              <span className="gs-stat-val">{VOCAB_TOPICS.length}</span>
+              <span className="gs-stat-lbl">Chủ đề</span>
+            </div>
+            <div className="gs-stat-cell">
+              <span className="gs-stat-val">MP3</span>
+              <span className="gs-stat-lbl">Phát âm chuẩn</span>
+            </div>
           </div>
         </div>
         <div className="gs-section-head">
-          <h2 className="gs-section-title">Từ vựng theo 14 chủ đề</h2>
+          <h2 className="gs-section-title">Chọn chủ đề học</h2>
         </div>
-        <div className="gs-list-group">
+        <div className="gs-grid-2">
           {VOCAB_TOPICS.map((t) => (
             <button
               key={t.id}
               type="button"
-              className="gs-list-row"
+              className="gs-grammar-tile"
               onClick={() => openSub({ type: "vocab", title: t.name, item: { label: t.name, subtitle: `${t.count} từ vựng chủ đề ${t.name}`, words: t.words } })}
             >
-              <div className="gs-row-body">
-                <h3 className="gs-row-title">{t.name}</h3>
-              </div>
-              <span className="gs-row-meta">{t.count} từ</span>
-              <IconChevronRight />
+              <span className="gs-grammar-name">{t.name}</span>
+              <span style={{ fontSize: 12, color: "#94A3B8", fontWeight: 600 }}>{t.count} từ ›</span>
             </button>
           ))}
         </div>
@@ -85,12 +84,12 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
       <div>
         <SubpageHeader title={`Từ vựng · ${pack.label}`} onBack={closeSub} />
         <div className="gs-px">
-          <p style={{ margin: "0 0 8px", fontSize: 13.5, color: "#667085" }}>{pack.subtitle}</p>
+          <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "#475569" }}>{pack.subtitle}</p>
           {pack.words.map((w) => (
             <div className="gs-word-card" key={w.word}>
               <div className="gs-word-head">
                 <div>
-                  <strong style={{ fontSize: 16.5 }}>{w.word}</strong>{" "}
+                  <strong style={{ fontSize: 17 }}>{w.word}</strong>{" "}
                   <span style={{ fontSize: 13.5, color: "#FF3B30" }}>{w.phonetic}</span>
                 </div>
                 <button
@@ -105,9 +104,9 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
                   <IconVolume />
                 </button>
               </div>
-              <p style={{ margin: "5px 0 3px", fontSize: 14, fontWeight: 700 }}>{w.meaning}</p>
-              <p style={{ margin: "0 0 2px", fontSize: 13.5, color: "#344054" }}>{w.exampleEn}</p>
-              <p style={{ margin: 0, fontSize: 12.5, color: "#667085" }}>{w.exampleVi}</p>
+              <p style={{ margin: "4px 0 3px", fontSize: 14.5, fontWeight: 700 }}>{w.meaning}</p>
+              <p style={{ margin: "0 0 2px", fontSize: 13.5, color: "#334155" }}>{w.exampleEn}</p>
+              <p style={{ margin: 0, fontSize: 12.5, color: "#64748B" }}>{w.exampleVi}</p>
             </div>
           ))}
         </div>
@@ -147,21 +146,23 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
       <div>
         <SubpageHeader title={g.title} onBack={closeSub} />
         <div className="gs-px">
-          <p style={{ margin: "0 0 12px", fontSize: 14, color: "#344054", lineHeight: 1.5 }}>{g.concept}</p>
+          <p style={{ margin: "0 0 14px", fontSize: 14.5, color: "#334155", lineHeight: 1.55 }}>{g.concept}</p>
           <div className="gs-card">
-            <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÔNG THỨC</div>
-            <div style={{ fontSize: 15, fontWeight: 800 }}>{g.formula}</div>
+            <div style={{ fontSize: 11.5, fontWeight: 800, color: "#FF3B30", marginBottom: 6, letterSpacing: 0.4 }}>CÔNG THỨC CHUẨN</div>
+            <div style={{ fontSize: 14.5, fontWeight: 700, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+              {g.formula}
+            </div>
           </div>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#FF3B30", margin: "14px 0 4px" }}>VÍ DỤ ÁP DỤNG</div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "#94A3B8", margin: "18px 0 6px", letterSpacing: 0.4 }}>VÍ DỤ ÁP DỤNG</div>
           {g.examples.map((ex, idx) => (
             <div className="gs-word-card" key={idx}>
               <div className="gs-word-head">
-                <strong style={{ fontSize: 14.5 }}>{ex.en}</strong>
+                <strong style={{ fontSize: 15 }}>{ex.en}</strong>
                 <button type="button" className="gs-speak-btn" onClick={() => speakEnglish(ex.en)} aria-label="Nghe ví dụ">
                   <IconVolume />
                 </button>
               </div>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "#667085" }}>{ex.vi}</p>
+              <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "#64748B" }}>{ex.vi}</p>
             </div>
           ))}
         </div>
@@ -175,28 +176,27 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
     return (
       <div>
         <SubpageHeader title="Kho đề thi thử" onBack={closeSub} />
+        <div className="gs-tab-strip">
+          {MOCK_TESTS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`gs-tab-item ${selectedTest.id === t.id ? "active" : ""}`}
+              onClick={() => {
+                setSelectedTest(t);
+                setQuizAnswers({});
+                setQuizSubmitted(false);
+              }}
+            >
+              {t.badge}
+            </button>
+          ))}
+        </div>
         <div className="gs-px">
-          <div className="gs-pill-row" style={{ marginTop: 0, marginBottom: 14 }}>
-            {MOCK_TESTS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`gs-chip ${selectedTest.id === t.id ? "brand" : ""}`}
-                onClick={() => {
-                  setSelectedTest(t);
-                  setQuizAnswers({});
-                  setQuizSubmitted(false);
-                }}
-              >
-                {t.badge}
-              </button>
-            ))}
-          </div>
-
           {selectedTest.questions.map((q, idx) => (
             <div className="gs-card" key={q.id}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÂU {idx + 1}</div>
-              <p style={{ margin: "0 0 10px", fontSize: 14.5, fontWeight: 700, lineHeight: 1.45 }}>{q.prompt}</p>
+              <div style={{ fontSize: 11.5, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÂU {idx + 1}</div>
+              <p style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 700, lineHeight: 1.45 }}>{q.prompt}</p>
               {q.options.map((opt) => {
                 const picked = quizAnswers[q.id] === opt;
                 let cls = "gs-option-btn";
@@ -218,7 +218,7 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
                 );
               })}
               {quizSubmitted && (
-                <p style={{ margin: "8px 0 0", fontSize: 13, color: "#475467" }}>
+                <p style={{ margin: "8px 0 0", fontSize: 13, color: "#475569", lineHeight: 1.45 }}>
                   <strong>Giải thích:</strong> {q.explanation}
                 </p>
               )}
@@ -238,13 +238,13 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
             </button>
           ) : (
             <div className="gs-card" style={{ textAlign: "center" }}>
-              <strong style={{ fontSize: 17, color: "#FF3B30" }}>
+              <strong style={{ fontSize: 18, color: "#FF3B30" }}>
                 Kết quả: {score} / {selectedTest.questions.length} câu đúng (+20 XP)
               </strong>
               <button
                 type="button"
                 className="gs-btn-soft"
-                style={{ marginTop: 10 }}
+                style={{ marginTop: 12 }}
                 onClick={() => {
                   setQuizAnswers({});
                   setQuizSubmitted(false);
@@ -266,112 +266,137 @@ export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSu
       <div>
         <SubpageHeader title="Kiến thức tiếng Anh" onBack={closeSub} />
         <div className="gs-px">
-          <h2 style={{ margin: "4px 0 12px", fontSize: 18, lineHeight: 1.35 }}>{art.title}</h2>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#FF3B30", marginBottom: 6 }}>{art.readTime}</div>
+          <h2 style={{ margin: "0 0 14px", fontSize: 20, fontWeight: 800, lineHeight: 1.32, letterSpacing: -0.3 }}>
+            {art.title}
+          </h2>
           {art.paragraphs.map((p, i) => (
-            <p key={i} style={{ margin: "0 0 12px", fontSize: 14.5, lineHeight: 1.6, color: "#344054" }}>
+            <p key={i} style={{ margin: "0 0 14px", fontSize: 15, lineHeight: 1.65, color: "#334155" }}>
               {p}
             </p>
           ))}
-          <button type="button" className="gs-btn-primary" style={{ marginTop: 8 }} onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}>
-            Xem lộ trình học chi tiết →
+          <button
+            type="button"
+            className="gs-btn-primary"
+            style={{ marginTop: 8 }}
+            onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}
+          >
+            Vào lộ trình học bài bản →
           </button>
         </div>
       </div>
     );
   }
 
+  const displayName = user?.name ? `Chào ${user.name}` : "Mục tiêu hôm nay · 10 phút";
+
   return (
     <div>
-      {/* 1. Khối Mục tiêu duy nhất trên Trang chủ */}
-      <section className="gs-focus-card">
-        <div className="gs-focus-eyebrow">Mục tiêu hôm nay · 10 phút</div>
-        <h2 className="gs-focus-title">Luyện tiếng Anh cùng AI</h2>
-        <p className="gs-focus-desc">
-          Học theo lộ trình bài bản, chấm điểm viết, thẻ SRS và đề thi thử TOEIC/IELTS.
+      {/* 1. Editorial Hero Card — 1 điểm nhấn Đỏ RedAI sang trọng duy nhất */}
+      <section className="gs-hero">
+        <div className="gs-hero-kicker">{displayName}</div>
+        <h2 className="gs-hero-title">Luyện tiếng Anh chuẩn bản xứ mỗi ngày</h2>
+        <p className="gs-hero-desc">
+          Học theo lộ trình, chấm điểm viết bằng AI và ôn thẻ SRS tự động.
         </p>
-        <div className="gs-focus-actions">
-          <button type="button" className="gs-focus-btn-main" onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}>
+        <div className="gs-hero-actions">
+          <button
+            type="button"
+            className="gs-hero-btn-white"
+            onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}
+          >
             Lộ trình học
           </button>
-          <button type="button" className="gs-focus-btn-ghost" onClick={() => openSub({ type: "practice", title: "Luyện tập cùng AI" })}>
+          <button
+            type="button"
+            className="gs-hero-btn-glass"
+            onClick={() => openSub({ type: "practice", title: "Luyện tập cùng AI" })}
+          >
             AI Chấm viết & SRS
           </button>
         </div>
       </section>
 
-      {/* 2. Từ vựng Tiếng Anh + Xem tất cả 14 chủ đề */}
+      {/* 2. Từ vựng cốt lõi — Horizontal Carousel thoáng, sạch, không hộp chữ tràn */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Từ vựng Tiếng Anh</h2>
-          <button type="button" className="gs-see-all" onClick={() => openSub({ type: "all-vocab", title: "Tất cả từ vựng" })}>
+          <button
+            type="button"
+            className="gs-see-all"
+            onClick={() => openSub({ type: "all-vocab", title: "Tất cả từ vựng" })}
+          >
             14 chủ đề <IconChevronRight />
           </button>
         </div>
-        <div className="gs-list-group">
+        <div className="gs-carousel">
           {VOCAB_PACKS.map((pack) => (
             <button
               key={pack.id}
               type="button"
-              className="gs-list-row"
+              className="gs-vocab-tile"
               onClick={() => openSub({ type: "vocab", title: pack.label, item: pack })}
             >
-              <span className="gs-line-icon">
-                <IconBookLine />
-              </span>
-              <div className="gs-row-body">
-                <h3 className="gs-row-title">{pack.label}</h3>
-                <p className="gs-row-desc">{pack.subtitle}</p>
+              <div className="gs-vocab-tile-top">
+                <IconBookOpen />
+                <span className="gs-vocab-tile-count">{pack.words.length} mẫu</span>
               </div>
-              <IconChevronRight />
+              <div>
+                <h3 className="gs-vocab-tile-name">{pack.label}</h3>
+                <p className="gs-vocab-tile-sub">{pack.subtitle}</p>
+              </div>
             </button>
           ))}
         </div>
       </section>
 
-      <div className="gs-section-divider" />
+      {/* 3. Thanh Kho đề thi thử nhẹ nhàng tinh tế */}
+      <button
+        type="button"
+        className="gs-strip"
+        onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
+      >
+        <div>
+          <h3 className="gs-strip-title">Kho đề thi thử miễn phí</h3>
+          <p className="gs-strip-desc">TOEIC, IELTS & ngữ pháp — chấm điểm tức thì</p>
+        </div>
+        <span className="gs-strip-link">Thi ngay →</span>
+      </button>
 
-      {/* 3. Ngữ pháp cốt lõi & Đề thi thử */}
+      {/* 4. Ngữ pháp cốt lõi — Lưới 2x2 gọn gàng, 0 pill màu lặp lại */}
       <section className="gs-section">
         <div className="gs-section-head">
-          <h2 className="gs-section-title">Ngữ pháp & Đề thi thử</h2>
-          <button type="button" className="gs-see-all" onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}>
-            Thi thử <IconChevronRight />
-          </button>
+          <h2 className="gs-section-title">Ngữ pháp cốt lõi</h2>
         </div>
-        <div className="gs-list-group">
+        <div className="gs-grid-2">
           {GRAMMAR_CARDS.map((item) => (
             <button
               key={item.id}
               type="button"
-              className="gs-list-row"
+              className="gs-grammar-tile"
               onClick={() => openSub({ type: "grammar", title: item.title, item })}
             >
-              <div className="gs-row-body">
-                <h3 className="gs-row-title">{item.title}</h3>
-                <p className="gs-row-desc">{item.formula}</p>
-              </div>
-              <span className="gs-row-meta">{item.tag}</span>
-              <IconChevronRight />
+              <h3 className="gs-grammar-name">{item.title}</h3>
+              <p className="gs-grammar-code">{item.formula}</p>
             </button>
           ))}
         </div>
       </section>
 
-      <div className="gs-section-divider" />
-
-      {/* 4. Mẹo học tiếng Anh */}
+      {/* 5. Kiến thức tiếng Anh — Editorial numbered list */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Mẹo học tiếng Anh</h2>
         </div>
         <div className="gs-list-group">
-          {KNOWLEDGE_ARTICLES.map((art) => (
+          {KNOWLEDGE_ARTICLES.map((art, idx) => (
             <button
               key={art.id}
               type="button"
               className="gs-list-row"
               onClick={() => openSub({ type: "article", title: art.title, item: art })}
             >
+              <span className="gs-row-num">0{idx + 1}</span>
               <div className="gs-row-body">
                 <h3 className="gs-row-title">{art.title}</h3>
                 <p className="gs-row-desc">{art.readTime}</p>

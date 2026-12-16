@@ -68,18 +68,19 @@ export default function GamesPage({ onAddXp, onSubHeaderChange }) {
 
   if (activeGame) {
     const item = activeGame.items[idx];
+    const pct = Math.round(((idx + 1) / activeGame.items.length) * 100);
     return (
       <div>
         <SubpageHeader title={activeGame.title} onBack={closeGame} />
         <div className="gs-px">
           {done ? (
-            <div className="gs-card" style={{ textAlign: "center", padding: 22 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30" }}>HOÀN THÀNH</div>
-              <h2 style={{ margin: "8px 0 6px", fontSize: 22 }}>
+            <div className="gs-card" style={{ textAlign: "center", padding: 24 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 800, color: "#FF3B30", letterSpacing: 0.5 }}>HOÀN THÀNH</div>
+              <h2 style={{ margin: "8px 0 6px", fontSize: 24, fontWeight: 800 }}>
                 {score} / {activeGame.items.length} câu đúng
               </h2>
-              <p style={{ margin: "0 0 16px", fontSize: 13.5, color: "#667085" }}>
-                Bạn nhận được +{Math.max(10, score * 15)} XP vào hồ sơ học viên!
+              <p style={{ margin: "0 0 18px", fontSize: 14, color: "#64748B" }}>
+                Bạn nhận được +{Math.max(10, score * 15)} XP vào hồ sơ học viên.
               </p>
               <button type="button" className="gs-btn-primary" onClick={() => startGame(activeGame)}>
                 Chơi lại
@@ -90,12 +91,17 @@ export default function GamesPage({ onAddXp, onSubHeaderChange }) {
             </div>
           ) : (
             <div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14, fontSize: 13, fontWeight: 700, color: "#667085" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13, fontWeight: 700, color: "#64748B" }}>
                 <span>Câu {idx + 1} / {activeGame.items.length}</span>
-                <span>Điểm: {score}{activeGame.timed ? ` · ${timeLeft}s` : ""}</span>
+                <span style={{ color: activeGame.timed && timeLeft <= 10 ? "#FF3B30" : "#0F172A" }}>
+                  Điểm: {score}{activeGame.timed ? ` · ${timeLeft}s` : ""}
+                </span>
               </div>
-              <div className="gs-card" style={{ padding: 18, marginBottom: 14 }}>
-                <div style={{ fontSize: 18, fontWeight: 800, color: "#101828", lineHeight: 1.4 }}>{item.q}</div>
+              <div style={{ height: 5, borderRadius: 999, background: "#ECEEF2", marginBottom: 16, overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${pct}%`, background: "#FF3B30", borderRadius: 999, transition: "width 0.2s" }} />
+              </div>
+              <div className="gs-card" style={{ padding: 20, marginBottom: 14 }}>
+                <div style={{ fontSize: 19, fontWeight: 800, color: "#0F172A", lineHeight: 1.4 }}>{item.q}</div>
               </div>
               {item.options.map((opt) => {
                 let cls = "gs-option-btn";
@@ -118,17 +124,18 @@ export default function GamesPage({ onAddXp, onSubHeaderChange }) {
 
   return (
     <div>
-      <section className="gs-focus-card" style={{ marginBottom: 16 }}>
-        <div className="gs-focus-eyebrow">Thử thách tuần này</div>
-        <h2 className="gs-focus-title">Tense Challenge</h2>
-        <p className="gs-focus-desc">Luyện phản xạ chia thì nhanh và tích điểm XP lên cấp độ mới.</p>
+      {/* Dark Featured Challenge Card cực sang */}
+      <section className="gs-dark-hero">
+        <div className="gs-hero-kicker" style={{ color: "#FCA5A5" }}>Nổi bật tuần này</div>
+        <h2 className="gs-hero-title">Tense Challenge</h2>
+        <p className="gs-hero-desc">Luyện phản xạ chia thì nhanh và tích XP lên cấp độ mới.</p>
         <button
           type="button"
-          className="gs-focus-btn-main"
-          style={{ width: "100%" }}
+          className="gs-btn-primary"
+          style={{ position: "relative", zIndex: 2, height: 42 }}
           onClick={() => startGame(GAMES[2])}
         >
-          Chơi ngay
+          Bắt đầu thử thách
         </button>
       </section>
 
@@ -136,8 +143,9 @@ export default function GamesPage({ onAddXp, onSubHeaderChange }) {
         <h2 className="gs-section-title">Trò chơi phản xạ</h2>
       </div>
       <div className="gs-list-group">
-        {GAMES.map((g) => (
+        {GAMES.map((g, idx) => (
           <button key={g.id} type="button" className="gs-list-row" onClick={() => startGame(g)}>
+            <span className="gs-row-num">0{idx + 1}</span>
             <div className="gs-row-body">
               <h3 className="gs-row-title">{g.title}</h3>
               <p className="gs-row-desc">{g.desc}</p>

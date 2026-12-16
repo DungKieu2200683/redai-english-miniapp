@@ -106,6 +106,7 @@ export default function MainApp() {
             {activeTab === "home" && (
               <HomePage
                 token={token}
+                user={user}
                 onPromptLogin={openLoginModal}
                 onNotice={setNotice}
                 onAddXp={handleAddXp}
