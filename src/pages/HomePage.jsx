@@ -4,6 +4,15 @@ import { speakEnglish } from "../services/speechService";
 import { IconArticleIllust, IconChevronRight, IconVolume } from "../components/Icons";
 import { SubpageHeader } from "../components/AppHeader";
 
+function IconBookLine() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </svg>
+  );
+}
+
 export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange }) {
   const [view, setView] = useState(null);
   const [selectedTest, setSelectedTest] = useState(MOCK_TESTS[0]);
@@ -62,8 +71,7 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
       <div>
         <SubpageHeader title={g.title} onBack={closeSub} />
         <div className="gs-px">
-          <span className="gs-chip brand">{g.tag}</span>
-          <p style={{ margin: "10px 0 12px", fontSize: 14, color: "#344054", lineHeight: 1.5 }}>{g.concept}</p>
+          <p style={{ margin: "0 0 12px", fontSize: 14, color: "#344054", lineHeight: 1.5 }}>{g.concept}</p>
           <div className="gs-card">
             <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÔNG THỨC</div>
             <div style={{ fontSize: 15, fontWeight: 800 }}>{g.formula}</div>
@@ -173,8 +181,7 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
       <div>
         <SubpageHeader title="Kiến thức tiếng Anh" onBack={closeSub} />
         <div className="gs-px">
-          <span className="gs-chip brand">{art.readTime}</span>
-          <h2 style={{ margin: "10px 0 12px", fontSize: 18, lineHeight: 1.35 }}>{art.title}</h2>
+          <h2 style={{ margin: "4px 0 12px", fontSize: 18, lineHeight: 1.35 }}>{art.title}</h2>
           {art.paragraphs.map((p, i) => (
             <p key={i} style={{ margin: "0 0 12px", fontSize: 14.5, lineHeight: 1.6, color: "#344054" }}>
               {p}
@@ -190,30 +197,31 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
 
   return (
     <div>
-      {/* 1. Banner AI Luyện Tập & Đề Thi — 1 điểm nhấn Đỏ RedAI duy nhất */}
-      <button
-        type="button"
-        className="gs-banner"
-        onClick={onGoPractice}
-      >
-        <div>
-          <h3 className="gs-banner-title">Luyện viết & nghe có AI chấm điểm</h3>
-          <p className="gs-banner-desc">Sửa lỗi ngữ pháp, chấm chính tả & gợi ý câu bản xứ</p>
+      {/* 1. Khối Mục tiêu duy nhất trên màn hình (gom Luyện tập AI + Thi thử) */}
+      <section className="gs-focus-card">
+        <div className="gs-focus-eyebrow">Mục tiêu hôm nay · 10 phút</div>
+        <h2 className="gs-focus-title">Luyện tiếng Anh cùng AI</h2>
+        <p className="gs-focus-desc">
+          Chấm điểm viết, sửa ngữ pháp, nghe chép chính tả và thi thử TOEIC/IELTS.
+        </p>
+        <div className="gs-focus-actions">
+          <button type="button" className="gs-focus-btn-main" onClick={onGoPractice}>
+            AI Luyện tập
+          </button>
+          <button
+            type="button"
+            className="gs-focus-btn-ghost"
+            onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
+          >
+            Thi thử miễn phí
+          </button>
         </div>
-        <span className="gs-banner-cta">Luyện ngay →</span>
-      </button>
+      </section>
 
-      {/* 2. Từ vựng Tiếng Anh — Danh sách phẳng tràn viền (0 hộp lồng hộp) */}
+      {/* 2. Từ vựng Tiếng Anh — Tối giản không hộp màu thừa */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Từ vựng Tiếng Anh</h2>
-          <button
-            type="button"
-            className="gs-see-all"
-            onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
-          >
-            Thi thử <IconChevronRight />
-          </button>
         </div>
         <div className="gs-list-group">
           {VOCAB_PACKS.map((pack) => (
@@ -223,7 +231,9 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
               className="gs-list-row"
               onClick={() => openSub({ type: "vocab", title: pack.label, item: pack })}
             >
-              <div className="gs-row-icon">{pack.badge}</div>
+              <span className="gs-line-icon">
+                <IconBookLine />
+              </span>
               <div className="gs-row-body">
                 <h3 className="gs-row-title">{pack.label}</h3>
                 <p className="gs-row-desc">{pack.subtitle}</p>
@@ -236,7 +246,7 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
 
       <div className="gs-section-divider" />
 
-      {/* 3. Ngữ pháp cốt lõi — Danh sách phẳng */}
+      {/* 3. Ngữ pháp cốt lõi — Bỏ toàn bộ pill màu thừa */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Ngữ pháp cốt lõi</h2>
@@ -253,7 +263,8 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
                 <h3 className="gs-row-title">{item.title}</h3>
                 <p className="gs-row-desc">{item.formula}</p>
               </div>
-              <span className="gs-chip brand">{item.tag}</span>
+              <span className="gs-row-meta">{item.tag}</span>
+              <IconChevronRight />
             </button>
           ))}
         </div>
@@ -261,10 +272,10 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
 
       <div className="gs-section-divider" />
 
-      {/* 4. Kiến thức tiếng Anh — Danh sách phẳng */}
+      {/* 4. Mẹo học nhanh — Text-only siêu thoáng */}
       <section className="gs-section">
         <div className="gs-section-head">
-          <h2 className="gs-section-title">Kiến thức tiếng Anh</h2>
+          <h2 className="gs-section-title">Mẹo học tiếng Anh</h2>
           <button type="button" className="gs-see-all" onClick={onGoExplore}>
             Lộ trình <IconChevronRight />
           </button>
@@ -277,9 +288,6 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
               className="gs-list-row"
               onClick={() => openSub({ type: "article", title: art.title, item: art })}
             >
-              <div className="gs-row-icon">
-                <IconArticleIllust />
-              </div>
               <div className="gs-row-body">
                 <h3 className="gs-row-title">{art.title}</h3>
                 <p className="gs-row-desc">{art.readTime}</p>
