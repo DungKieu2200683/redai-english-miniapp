@@ -4,19 +4,20 @@
   --brand-soft: #FFF0EF;
   --zalo-blue: #0068FF;
   --zalo-blue-dark: #0054D1;
-  --bg: #F5F6F8;
+  --bg: #FFFFFF;
+  --bg-subtle: #F5F6F8;
   --surface: #FFFFFF;
   --surface-muted: #F2F4F7;
   --text: #101828;
   --text-sub: #475467;
   --text-muted: #667085;
-  --hairline: #EAECF0;
+  --hairline: #EFEFF4;
   --success-bg: #ECFDF3;
   --success-text: #027A48;
   --danger-bg: #FEF3F2;
   --danger-text: #B42318;
   --capsule-right: 104px;
-  --header-h: 56px;
+  --header-h: 54px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -52,7 +53,7 @@ button {
   background: var(--bg);
 }
 
-/* Header nổi cố định (position: fixed chuẩn iOS WKWebView) + Logo ảnh RedAI + né Capsule 104px */
+/* Header nổi cố định (position: fixed chuẩn iOS WKWebView) + Logo RedAI + né Capsule 104px */
 .gs-header {
   position: fixed;
   top: 0;
@@ -71,45 +72,12 @@ button {
   gap: 10px;
 }
 
-.gs-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.gs-brand-img {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
-}
-
-.gs-brand-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.gs-brand-name {
-  font-size: 16.5px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-  color: var(--text);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
+.gs-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.gs-brand-img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; display: block; flex-shrink: 0; }
+.gs-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.gs-brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; color: var(--text); line-height: 1.15; }
 .gs-brand-name span { color: var(--brand); }
-
-.gs-brand-sub {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  line-height: 1.2;
-}
+.gs-brand-sub { font-size: 11px; font-weight: 500; color: var(--text-muted); }
 
 /* Subpage Header cố định: CHỈ có nút [←] bên trái, CẤM nút [✕] góc phải */
 .gs-sub-header {
@@ -130,8 +98,8 @@ button {
 }
 
 .gs-back-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   background: var(--surface-muted);
   color: var(--text);
@@ -153,94 +121,64 @@ button {
 
 .gs-main {
   flex: 1;
-  padding: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 14px) 0 calc(84px + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px) 0 calc(78px + env(safe-area-inset-bottom, 0px));
 }
 
 .gs-px { padding-left: 16px; padding-right: 16px; }
-.gs-section { margin-bottom: 20px; }
+.gs-section { padding: 4px 0 8px; }
+.gs-section-divider { height: 8px; background: var(--bg-subtle); margin: 12px 0; }
 
 .gs-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  margin-bottom: 10px;
+  padding: 6px 16px 8px;
 }
 
-.gs-section-title {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 800;
-  color: var(--text);
+.gs-section-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--text); }
+.gs-see-all { font-size: 13px; font-weight: 700; color: var(--brand); display: inline-flex; align-items: center; gap: 2px; }
+
+/* Segmented Tabs (Chuyển chế độ Luyện tập AI siêu gọn, 0 khối thừa) */
+.gs-seg-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 0 16px 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-muted);
 }
 
-.gs-see-all {
+.gs-seg-btn {
+  height: 36px;
+  border-radius: 9px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--brand);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-/* Lưới 2 cột phẳng tối giản — rõ ràng, không bị cắt chữ */
-.gs-grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 0 16px;
-}
-
-.gs-tile {
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 14px;
-  text-align: left;
+  color: var(--text-sub);
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.gs-tile:active { background: #FAFAFB; }
-
-.gs-tile-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.gs-tile-badge {
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 12px;
-  font-weight: 800;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-
-.gs-tile-title {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
+.gs-seg-btn.active {
+  background: var(--surface);
+  color: var(--brand);
 }
 
-.gs-tile-sub {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-muted);
-  line-height: 1.35;
+/* Thanh chip chọn nhanh phẳng */
+.gs-hscroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 16px 8px;
+  scrollbar-width: none;
 }
+.gs-hscroll::-webkit-scrollbar { display: none; }
 
-/* Banner 1 điểm nhấn Đỏ RedAI duy nhất */
+/* Banner 1 điểm nhấn Đỏ RedAI duy nhất (Phẳng, không đổ bóng) */
 .gs-banner {
-  margin: 0 16px 20px;
-  padding: 16px;
-  border-radius: 16px;
+  margin: 4px 16px 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
   background: var(--brand);
   color: #FFFFFF;
   display: flex;
@@ -251,10 +189,10 @@ button {
   text-align: left;
 }
 .gs-banner:active { background: var(--brand-dark); }
-.gs-banner-title { margin: 0 0 3px; font-size: 15.5px; font-weight: 800; color: #FFFFFF; }
+.gs-banner-title { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: #FFFFFF; }
 .gs-banner-desc { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.9); }
 .gs-banner-cta {
-  padding: 8px 13px;
+  padding: 7px 12px;
   border-radius: 999px;
   background: #FFFFFF;
   color: var(--brand);
@@ -264,17 +202,14 @@ button {
   flex-shrink: 0;
 }
 
-/* Danh sách phẳng 1 khối duy nhất (chia bằng hairline, KHÔNG lồng thẻ trong thẻ) */
+/* Danh sách phẳng tràn viền (True Flat — KHÔNG hộp lồng hộp!) */
 .gs-list-group {
   background: var(--surface);
-  border-radius: 16px;
-  margin: 0 16px;
-  overflow: hidden;
 }
 
 .gs-list-row {
   width: 100%;
-  padding: 14px 16px;
+  padding: 13px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -286,8 +221,8 @@ button {
 .gs-list-row:active { background: #F9FAFB; }
 
 .gs-row-icon {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   background: var(--brand-soft);
   color: var(--brand);
@@ -296,29 +231,18 @@ button {
   justify-content: center;
   flex-shrink: 0;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .gs-row-body { flex: 1; min-width: 0; }
-.gs-row-title {
-  margin: 0 0 2px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.35;
-}
-.gs-row-desc {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--text-muted);
-  line-height: 1.35;
-}
+.gs-row-title { margin: 0 0 2px; font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.gs-row-desc { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.35; }
 
-/* Surface đơn giản 1 lớp */
+/* Khối phẳng nhẹ chỉ dùng khi cần phân tách nội dung bài làm */
 .gs-card {
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 16px;
+  background: var(--bg-subtle);
+  border-radius: 14px;
+  padding: 14px;
   margin-bottom: 12px;
 }
 
@@ -397,32 +321,23 @@ button {
   border: 1.5px solid transparent;
   color: var(--text-muted);
 }
-.gs-input-wrap:focus-within {
-  background: var(--surface);
-  border-color: var(--brand);
-}
-.gs-input-wrap input {
-  flex: 1;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  width: 100%;
-}
+.gs-input-wrap:focus-within { background: var(--surface); border-color: var(--brand); }
+.gs-input-wrap input { flex: 1; border: 0; outline: none; background: transparent; color: var(--text); width: 100%; }
 
 .gs-textarea, .gs-select {
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--surface-muted);
-  border: 1.5px solid transparent;
+  background: var(--surface);
+  border: 1.5px solid var(--hairline);
   color: var(--text);
   outline: none;
 }
+.gs-textarea:focus, .gs-select:focus { border-color: var(--brand); }
 
 .gs-alert-error {
   margin: 0 16px 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 12px;
   background: var(--danger-bg);
   color: var(--danger-text);
@@ -435,8 +350,8 @@ button {
 }
 
 .gs-alert-notice {
-  margin: 0 16px 12px;
-  padding: 12px 14px;
+  margin: 0 16px 10px;
+  padding: 10px 14px;
   border-radius: 12px;
   background: var(--success-bg);
   color: var(--success-text);
@@ -445,18 +360,11 @@ button {
 }
 
 .gs-word-card {
-  background: var(--surface);
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hairline);
 }
-
-.gs-word-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+.gs-word-card:last-child { border-bottom: 0; }
+.gs-word-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .gs-speak-btn {
   width: 36px;
@@ -474,7 +382,8 @@ button {
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--surface-muted);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
   color: var(--text);
   font-size: 14.5px;
   font-weight: 600;
@@ -484,16 +393,32 @@ button {
   align-items: center;
   justify-content: space-between;
 }
-.gs-option-btn.selected { background: var(--brand-soft); color: var(--brand-dark); }
-.gs-option-btn.correct { background: var(--success-bg); color: var(--success-text); }
-.gs-option-btn.wrong { background: var(--danger-bg); color: var(--danger-text); }
+.gs-option-btn.selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
+.gs-option-btn.correct { background: var(--success-bg); border-color: var(--success-text); color: var(--success-text); }
+.gs-option-btn.wrong { background: var(--danger-bg); border-color: var(--danger-text); color: var(--danger-text); }
 
-/* Popup / Bottom Sheet Yêu Cầu Đăng Nhập (2 luồng) */
+/* Score Grid (AI Chấm điểm) */
+.gs-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.gs-score-box {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.gs-score-val { font-size: 17px; font-weight: 800; color: var(--brand); }
+.gs-score-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+/* Popup / Bottom Sheet Yêu Cầu Đăng Nhập */
 .gs-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(16, 24, 40, 0.52);
+  background: rgba(16, 24, 40, 0.5);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -509,31 +434,9 @@ button {
   padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
-.gs-sheet-handle {
-  width: 38px;
-  height: 4px;
-  border-radius: 999px;
-  background: #D0D5DD;
-  margin: 0 auto 14px;
-}
+.gs-sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #D0D5DD; margin: 0 auto 14px; }
 
-.gs-divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.gs-divider::before, .gs-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--hairline);
-}
-
-/* Bottom Navigation Bar gọn chuẩn iOS, bỏ pill cấn thừa */
+/* Bottom Navigation Bar gọn chuẩn iOS */
 .gs-bottom-nav {
   position: fixed;
   left: 0;
@@ -561,18 +464,16 @@ button {
   min-height: 42px;
 }
 
-.gs-nav-item.active {
-  color: var(--brand);
-  font-weight: 700;
-}
+.gs-nav-item.active { color: var(--brand); font-weight: 700; }
 
 .gs-pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .gs-chip {
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--surface-muted);
   color: var(--text-sub);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .gs-chip.brand { background: var(--brand-soft); color: var(--brand); }

@@ -83,6 +83,7 @@ export default function MainApp() {
             {activeTab === "home" && (
               <HomePage
                 onGoExplore={() => switchTab("explore")}
+                onGoPractice={() => switchTab("practice")}
                 onSubHeaderChange={setSubHeaderTitle}
               />
             )}
