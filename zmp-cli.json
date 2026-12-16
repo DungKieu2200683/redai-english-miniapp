@@ -1,0 +1,19 @@
+{
+  "cwd": ".",
+  "name": "redai-english-miniapp",
+  "framework": "react",
+  "cssPreProcessor": "css",
+  "includeTailwind": false,
+  "package": "zmp-ui",
+  "stateManagement": "none",
+  "newProject": true,
+  "template": "single-view",
+  "theming": {
+    "customColor": true,
+    "color": "#FF3B30",
+    "darkTheme": false,
+    "iconFonts": false,
+    "fillBars": false,
+    "useUiKits": false
+  }
+}
