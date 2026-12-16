@@ -41,10 +41,12 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: 0;
+  outline: none;
   background: transparent;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
+button:focus { outline: none; }
 
 .gs-shell {
   min-height: 100dvh;
@@ -100,14 +102,14 @@ button {
 .gs-back-btn {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: var(--surface-muted);
+  background: transparent;
   color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
+.gs-back-btn:active { opacity: 0.55; }
 
 .gs-sub-title {
   margin: 0;
@@ -415,14 +417,14 @@ button {
 .gs-speak-btn {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: var(--brand-soft);
+  background: transparent;
   color: var(--brand);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
+.gs-speak-btn:active { opacity: 0.55; }
 
 .gs-option-btn {
   width: 100%;
