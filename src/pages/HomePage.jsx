@@ -10,12 +10,94 @@ import PracticePage from "./PracticePage";
 
 function IconBookOpen() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
     </svg>
   );
 }
+
+function IconFlame() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2c.6 3.5-2 5.4-2 8.2 0 1.4 1 2.5 2.4 2.5 1.8 0 2.9-1.5 2.9-3.4 0-.8-.2-1.6-.6-2.3 2.5 1.5 4.3 4.3 4.3 7.5 0 4.1-3.1 7.5-7 7.5s-7-3.4-7-7.5c0-4.4 3-8.1 7-12.5z" />
+    </svg>
+  );
+}
+
+function IconSparkle() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
+    </svg>
+  );
+}
+
+function IconTrophy() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+      <path d="M4 22h16" />
+      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+    </svg>
+  );
+}
+
+function IconBolt() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  );
+}
+
+function IconGradCap() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </svg>
+  );
+}
+
+function ProgressRing({ percent = 0 }) {
+  const r = 18;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+  const offset = c - (pct / 100) * c;
+  return (
+    <div className="gs-ring-wrap" aria-hidden="true">
+      <svg width="46" height="46" viewBox="0 0 46 46">
+        <circle cx="23" cy="23" r={r} fill="none" stroke="#FEE2E2" strokeWidth="4" />
+        <circle
+          cx="23"
+          cy="23"
+          r={r}
+          fill="none"
+          stroke="#FF3B30"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          transform="rotate(-90 23 23)"
+        />
+      </svg>
+      <span className="gs-ring-text">{pct}%</span>
+    </div>
+  );
+}
+
+const PACK_STYLES = [
+  { accent: "#FF3B30", soft: "#FFF1F0", Icon: IconBookOpen, pct: 68 },
+  { accent: "#059669", soft: "#ECFDF5", Icon: IconGradCap, pct: 45 },
+  { accent: "#D97706", soft: "#FFFBEB", Icon: IconBolt, pct: 55 },
+  { accent: "#2563EB", soft: "#EFF6FF", Icon: IconSparkle, pct: 40 },
+];
+
+const GRAMMAR_ACCENTS = ["#FF3B30", "#059669", "#D97706", "#2563EB"];
 
 function mapSectionsToCatalog(sections) {
   const packs = [];
@@ -566,10 +648,36 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
     );
   }
 
+  const stats = user?.stats || { xp: 0, streakDays: 1, wordsLearned: 0 };
+  const initialLetter = (user?.name || "R").trim().charAt(0).toUpperCase();
+
   return (
     <div>
-      {/* 1. Từ vựng cốt lõi — Dữ liệu sống từ GET /api/v1/sections */}
-      <section className="gs-section" style={{ marginTop: 4 }}>
+      {/* 1. Compact Daily Pulse Bar (Motivation Strip — zero big red banner) */}
+      <div className="gs-pulse-bar">
+        <div className="gs-pulse-left">
+          <div className="gs-pulse-avatar" aria-hidden="true">{initialLetter}</div>
+          <div style={{ minWidth: 0 }}>
+            <p className="gs-pulse-greeting">
+              {user?.name ? `Chào ${user.name}` : "Chào học viên mới"}
+            </p>
+            <p className="gs-pulse-sub">
+              {myPrimaryPath ? `Mục tiêu ${myPrimaryPath.dailyGoalMinutes} phút/ngày` : "Luyện 15 phút mỗi ngày"}
+            </p>
+          </div>
+        </div>
+        <div className="gs-pulse-pills">
+          <span className="gs-metric-pill" title="Chuỗi ngày học">
+            <IconFlame /> {stats.streakDays ?? 1} ngày
+          </span>
+          <span className="gs-metric-pill xp" title="Điểm kinh nghiệm">
+            {stats.xp ?? 0} XP
+          </span>
+        </div>
+      </div>
+
+      {/* 2. Từ vựng cốt lõi — Pro Max Tactile Cards */}
+      <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Từ vựng Tiếng Anh</h2>
           <button
@@ -581,27 +689,37 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
           </button>
         </div>
         <div className="gs-carousel">
-          {vocabPacks.map((pack) => (
-            <button
-              key={pack.id}
-              type="button"
-              className="gs-vocab-tile"
-              onClick={() => openSub({ type: "vocab", title: pack.label, item: pack })}
-            >
-              <div className="gs-vocab-tile-top">
-                <IconBookOpen />
-                <span className="gs-vocab-tile-count">{pack.words.length} mẫu</span>
-              </div>
-              <div>
-                <h3 className="gs-vocab-tile-name">{pack.label}</h3>
-                <p className="gs-vocab-tile-sub">{pack.subtitle}</p>
-              </div>
-            </button>
-          ))}
+          {vocabPacks.map((pack, idx) => {
+            const st = PACK_STYLES[idx % PACK_STYLES.length];
+            const TileIcon = st.Icon;
+            return (
+              <button
+                key={pack.id}
+                type="button"
+                className="gs-vocab-tile"
+                style={{ "--tile-accent": st.accent, "--tile-soft": st.soft }}
+                onClick={() => openSub({ type: "vocab", title: pack.label, item: pack })}
+              >
+                <div className="gs-vocab-tile-top">
+                  <span className="gs-tile-icon-badge">
+                    <TileIcon />
+                  </span>
+                  <span className="gs-vocab-tile-count">{pack.words.length} mẫu</span>
+                </div>
+                <div>
+                  <h3 className="gs-vocab-tile-name">{pack.label}</h3>
+                  <p className="gs-vocab-tile-sub">{pack.subtitle}</p>
+                </div>
+                <div className="gs-tile-bar" aria-hidden="true">
+                  <span style={{ width: `${st.pct}%` }} />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* 2. Lộ trình & Luyện tập AI (phẳng, tối giản, không banner đỏ lớn) */}
+      {/* 3. Lộ trình & Luyện tập AI — Tactile Bento Cards */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Lộ trình & Luyện tập</h2>
@@ -613,15 +731,13 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
             + Thêm phần học
           </button>
         </div>
-        <div className="gs-list-group">
+        <div className="gs-bento-stack">
           <button
             type="button"
-            className="gs-list-row"
+            className="gs-bento-card"
             onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}
           >
-            <span className="gs-row-num" style={{ color: "#FF3B30" }}>
-              {myPrimaryPath ? `${myPrimaryPath.progressPercent}%` : "01"}
-            </span>
+            <ProgressRing percent={myPrimaryPath ? myPrimaryPath.progressPercent : 0} />
             <div className="gs-row-body">
               <h3 className="gs-row-title">{myPrimaryPath ? myPrimaryPath.title : "Lộ trình học tập"}</h3>
               <p className="gs-row-desc">
@@ -632,26 +748,35 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
             </div>
             <IconChevronRight />
           </button>
+
           <button
             type="button"
-            className="gs-list-row"
+            className="gs-bento-card ai-coach"
             onClick={() => openSub({ type: "practice", title: "Luyện tập cùng AI" })}
           >
-            <span className="gs-row-num">02</span>
+            <span className="gs-ai-emblem">
+              <IconSparkle />
+            </span>
             <div className="gs-row-body">
-              <h3 className="gs-row-title">AI Chấm viết, Nghe chép & SRS</h3>
-              <p className="gs-row-desc">Chấm điểm bài viết, nghe chép chính tả và ôn thẻ từ</p>
+              <h3 className="gs-row-title">Luyện tập cùng AI Coach</h3>
+              <p className="gs-row-desc">Chấm điểm viết chi tiết, nghe chép & ôn thẻ SRS</p>
+              <div className="gs-tag-row">
+                <span className="gs-mini-tag">Chấm viết AI</span>
+                <span className="gs-mini-tag">Nghe chép</span>
+                <span className="gs-mini-tag">Thẻ SRS</span>
+              </div>
             </div>
             <IconChevronRight />
           </button>
+
           {customSections.map((sec, idx) => (
             <button
               key={sec.id}
               type="button"
-              className="gs-list-row"
+              className="gs-bento-card"
               onClick={() => openSub({ type: "vocab", title: sec.label, item: sec })}
             >
-              <span className="gs-row-num">0{idx + 3}</span>
+              <span className="gs-row-num">0{idx + 1}</span>
               <div className="gs-row-body">
                 <h3 className="gs-row-title">{sec.label}</h3>
                 <p className="gs-row-desc">{sec.subtitle}</p>
@@ -662,32 +787,42 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
         </div>
       </section>
 
+      {/* 4. Kho đề thi thử miễn phí — Elevated Dual-Layer Strip */}
       <button
         type="button"
         className="gs-strip"
         onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
       >
-        <div>
-          <h3 className="gs-strip-title">Kho đề thi thử miễn phí</h3>
-          <p className="gs-strip-desc">TOEIC, IELTS & ngữ pháp — chấm điểm tức thì</p>
+        <div className="gs-strip-left">
+          <span className="gs-strip-icon">
+            <IconTrophy />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <h3 className="gs-strip-title">Kho đề thi thử miễn phí</h3>
+            <p className="gs-strip-desc">TOEIC, IELTS & ngữ pháp — chấm điểm tức thì</p>
+          </div>
         </div>
-        <span className="gs-strip-link">Thi ngay →</span>
+        <span className="gs-strip-cta">Thi ngay</span>
       </button>
 
-      {/* 4. Ngữ pháp cốt lõi */}
+      {/* 5. Ngữ pháp cốt lõi — Bento 2x2 với semantic dot & monospace chip */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Ngữ pháp cốt lõi</h2>
         </div>
         <div className="gs-grid-2">
-          {grammarCards.map((item) => (
+          {grammarCards.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               className="gs-grammar-tile"
+              style={{ "--tile-accent": GRAMMAR_ACCENTS[idx % GRAMMAR_ACCENTS.length] }}
               onClick={() => openSub({ type: "grammar", title: item.title, item })}
             >
-              <h3 className="gs-grammar-name">{item.title}</h3>
+              <div className="gs-grammar-top">
+                <h3 className="gs-grammar-name">{item.title}</h3>
+                <span className="gs-grammar-dot" aria-hidden="true" />
+              </div>
               <p className="gs-grammar-code">{item.formula}</p>
             </button>
           ))}
