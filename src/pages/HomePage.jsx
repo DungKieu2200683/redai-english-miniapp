@@ -5,6 +5,7 @@ import { apiRequest, friendlyError } from "../services/apiClient";
 import { speakEnglish } from "../services/speechService";
 import { IconChevronRight, IconVolume } from "../components/Icons";
 import { SubpageHeader } from "../components/AppHeader";
+import VocabStudyHub from "../components/VocabStudyHub";
 import ExplorePage from "./ExplorePage";
 import PracticePage from "./PracticePage";
 
@@ -429,46 +430,22 @@ export default function HomePage({ token, user, onPromptLogin, onNotice, onAddXp
     );
   }
 
-  // Subpage: Chi tiết bộ từ vựng / phần học
+  // Subpage: Chi tiết bộ từ vựng / phần học (Đầy đủ 4 chế độ học + Thêm từ mới)
   if (view?.type === "vocab" && view.item) {
     const pack = view.item;
     return (
       <div>
-        <SubpageHeader title={`Từ vựng · ${pack.label}`} onBack={closeSub} />
-        <div className="gs-px">
-          <p style={{ margin: "0 0 10px", fontSize: 13.5, color: "#475569" }}>{pack.subtitle}</p>
-          {(pack.words || []).length === 0 ? (
-            <div className="gs-card" style={{ color: "#64748B", fontSize: 14 }}>
-              Chưa có mục từ vựng nào trong phần học này.
-            </div>
-          ) : (
-            pack.words.map((w, idx) => (
-              <div className="gs-word-card" key={w.id || w.word || idx}>
-                <div className="gs-word-head">
-                  <div>
-                    <strong style={{ fontSize: 17 }}>{w.word}</strong>{" "}
-                    <span style={{ fontSize: 13.5, color: "#FF3B30" }}>{w.phonetic}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="gs-speak-btn"
-                    onClick={() => {
-                      speakEnglish(w.word);
-                      onAddXp?.({ xp: 5, words: 1 });
-                      recordSectionProgress(pack.id, idx + 1, pack.words.length, 100);
-                    }}
-                    aria-label={`Phát âm ${w.word}`}
-                  >
-                    <IconVolume />
-                  </button>
-                </div>
-                <p style={{ margin: "4px 0 3px", fontSize: 14.5, fontWeight: 700 }}>{w.meaning}</p>
-                {w.exampleEn && <p style={{ margin: "0 0 2px", fontSize: 13.5, color: "#334155" }}>{w.exampleEn}</p>}
-                {w.exampleVi && <p style={{ margin: 0, fontSize: 12.5, color: "#64748B" }}>{w.exampleVi}</p>}
-              </div>
-            ))
-          )}
-        </div>
+        <SubpageHeader title={`Học · ${pack.label}`} onBack={closeSub} />
+        <VocabStudyHub
+          key={pack.id}
+          pack={pack}
+          token={token}
+          onPromptLogin={onPromptLogin}
+          onAddXp={onAddXp}
+          onRecordProgress={recordSectionProgress}
+          onWordsChanged={loadBackendCatalog}
+          onNotice={onNotice}
+        />
       </div>
     );
   }
