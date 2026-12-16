@@ -2,9 +2,15 @@ import React, { useEffect, useState } from "react";
 import { apiRequest, createUuidHex, friendlyError } from "../services/apiClient";
 import { speakEnglish } from "../services/speechService";
 import { SubpageHeader } from "../components/AppHeader";
-import { IconVolume } from "../components/Icons";
+import { IconChevronRight, IconVolume } from "../components/Icons";
 
-export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderChange }) {
+const PREVIEW_PATHS = [
+  { id: "p1", title: "Giao tiếp tiếng Anh cơ bản", description: "Phát âm, chào hỏi và tình huống hàng ngày" },
+  { id: "p2", title: "Tiếng Anh công sở thực chiến", description: "Email, họp nhóm và thuyết trình ngắn gọn" },
+  { id: "p3", title: "Luyện nền tảng TOEIC 500+", description: "Ngữ pháp trọng tâm và từ vựng văn phòng" },
+];
+
+export default function ExplorePage({ token, onPromptLogin, onNotice, onSubHeaderChange }) {
   const [paths, setPaths] = useState(null);
   const [activePath, setActivePath] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
@@ -15,7 +21,10 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      setPaths(null);
+      return;
+    }
     if (paths !== null) return;
     loadPaths();
   }, [token]);
@@ -35,6 +44,10 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
   }
 
   async function openPath(id) {
+    if (!token) {
+      onPromptLogin("Đăng nhập để mở bài học và lưu tiến độ trong lộ trình này.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -58,11 +71,8 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
         apiRequest("/api/v1/lessons/" + encodeURIComponent(id), { token, auth: true }),
         apiRequest("/api/v1/lessons/" + encodeURIComponent(id) + "/exercises", { token, auth: true }),
       ]);
-      if (!detail.lesson || !Array.isArray(detail.vocabulary) || !Array.isArray(detail.grammar) || !Array.isArray(exData.exercises)) {
-        throw new Error("INVALID");
-      }
       setActiveLesson(detail);
-      setExercises(exData.exercises);
+      setExercises(exData.exercises || []);
       setAnswers({});
       setResults({});
       onSubHeaderChange?.(detail.lesson.title);
@@ -82,14 +92,12 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
     setBusy(true);
     setError("");
     try {
-      const attemptId = createUuidHex();
       const res = await apiRequest("/api/v1/exercises/" + encodeURIComponent(ex.id) + "/attempts", {
         method: "POST",
         token,
         auth: true,
-        body: { answer, attemptId },
+        body: { answer, attemptId: createUuidHex() },
       });
-      if (typeof res.correct !== "boolean") throw new Error("UNCERTAIN");
       setResults((prev) => ({ ...prev, [ex.id]: res }));
     } catch (err) {
       setError(friendlyError(err));
@@ -108,32 +116,12 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
         token,
         auth: true,
       });
-      onNotice?.("Chúc mừng! Đã ghi nhận hoàn thành bài học.");
+      onNotice?.("Đã ghi nhận hoàn thành bài học.");
     } catch (err) {
       setError(friendlyError(err));
     } finally {
       setBusy(false);
     }
-  }
-
-  if (!token) {
-    return (
-      <div className="gs-px">
-        <div className="gs-hero-card">
-          <span className="gs-hero-chip">LỘ TRÌNH CÁ NHÂN HÓA</span>
-          <h2>Học tiếng Anh theo lộ trình bài bản</h2>
-          <p>Đăng nhập tài khoản RedAI English để mở khóa toàn bộ bài học, bài tập chấm điểm và lưu tiến độ.</p>
-        </div>
-        <div className="gs-card">
-          <p style={{ margin: "0 0 14px", fontSize: 14, color: "#646A82" }}>
-            Bạn vẫn có thể học từ vựng, ngữ pháp và làm đề thi thử miễn phí tại Trang chủ bất cứ lúc nào.
-          </p>
-          <button type="button" className="gs-btn-primary" onClick={onNeedLogin}>
-            Đăng nhập để mở Lộ trình
-          </button>
-        </div>
-      </div>
-    );
   }
 
   if (activeLesson) {
@@ -146,15 +134,13 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
             onSubHeaderChange?.(activePath?.path?.title || null);
           }}
         />
-        <div className="gs-px" style={{ paddingTop: 14 }}>
+        <div className="gs-px">
           {error && <div className="gs-alert-error" style={{ margin: "0 0 12px" }}>{error}</div>}
-          <div className="gs-hero-card">
-            <span className="gs-hero-chip">BÀI HỌC</span>
-            <h2>{activeLesson.lesson.title}</h2>
-            <p>{activeLesson.lesson.description}</p>
-          </div>
+          {activeLesson.lesson.description && (
+            <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "#475467" }}>{activeLesson.lesson.description}</p>
+          )}
 
-          <h3 className="gs-section-title" style={{ marginBottom: 10 }}>Từ vựng trong bài</h3>
+          <h3 className="gs-section-title" style={{ marginBottom: 8 }}>Từ vựng</h3>
           {activeLesson.vocabulary.length === 0 ? (
             <div className="gs-card">Chưa có từ vựng trong bài này.</div>
           ) : (
@@ -162,7 +148,7 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
               <div className="gs-word-card" key={v.id}>
                 <div className="gs-word-head">
                   <div>
-                    <strong style={{ fontSize: 16.5 }}>{v.word}</strong>{" "}
+                    <strong style={{ fontSize: 16 }}>{v.word}</strong>{" "}
                     <span style={{ fontSize: 13.5, color: "#FF3B30" }}>{v.phonetic}</span>
                   </div>
                   <button type="button" className="gs-speak-btn" onClick={() => speakEnglish(v.word)} aria-label={`Phát âm ${v.word}`}>
@@ -170,33 +156,33 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
                   </button>
                 </div>
                 <p style={{ margin: "6px 0 4px", fontWeight: 700, fontSize: 14 }}>{v.meaning}</p>
-                {v.exampleEn && <p style={{ margin: "0 0 2px", fontSize: 13.5, color: "#374151" }}>{v.exampleEn}</p>}
-                {v.exampleVi && <p style={{ margin: 0, fontSize: 12.5, color: "#646A82" }}>{v.exampleVi}</p>}
+                {v.exampleEn && <p style={{ margin: "0 0 2px", fontSize: 13.5, color: "#344054" }}>{v.exampleEn}</p>}
+                {v.exampleVi && <p style={{ margin: 0, fontSize: 12.5, color: "#667085" }}>{v.exampleVi}</p>}
               </div>
             ))
           )}
 
-          <h3 className="gs-section-title" style={{ margin: "18px 0 10px" }}>Ngữ pháp trọng tâm</h3>
+          <h3 className="gs-section-title" style={{ margin: "16px 0 8px" }}>Ngữ pháp</h3>
           {activeLesson.grammar.length === 0 ? (
             <div className="gs-card">Chưa có ngữ pháp trong bài này.</div>
           ) : (
             activeLesson.grammar.map((g) => (
               <div className="gs-card" key={g.id}>
-                <strong style={{ fontSize: 15.5, display: "block", marginBottom: 6 }}>{g.title}</strong>
-                <p style={{ margin: "0 0 6px", fontSize: 14, color: "#374151", lineHeight: 1.5 }}>{g.explanation}</p>
+                <strong style={{ fontSize: 15, display: "block", marginBottom: 4 }}>{g.title}</strong>
+                <p style={{ margin: "0 0 4px", fontSize: 14, color: "#344054" }}>{g.explanation}</p>
                 {g.exampleEn && <p style={{ margin: 0, fontSize: 13.5, color: "#FF3B30", fontWeight: 600 }}>{g.exampleEn}</p>}
               </div>
             ))
           )}
 
-          <h3 className="gs-section-title" style={{ margin: "18px 0 10px" }}>Bài tập thực hành</h3>
+          <h3 className="gs-section-title" style={{ margin: "16px 0 8px" }}>Bài tập</h3>
           {exercises.length === 0 ? (
             <div className="gs-card">Chưa có bài tập trong bài này.</div>
           ) : (
             exercises.map((ex, idx) => (
               <div className="gs-card" key={ex.id}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>BÀI TẬP {idx + 1}</div>
-                <p style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 700 }}>{ex.prompt}</p>
+                <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÂU {idx + 1}</div>
+                <p style={{ margin: "0 0 10px", fontSize: 14.5, fontWeight: 700 }}>{ex.prompt}</p>
                 {Array.isArray(ex.options) && ex.options.length > 0 && ex.options.every((o) => typeof o === "string") ? (
                   ex.options.map((opt) => (
                     <button
@@ -212,7 +198,7 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
                   <div className="gs-input-wrap" style={{ marginBottom: 10 }}>
                     <input
                       aria-label="Câu trả lời"
-                      placeholder="Nhập câu trả lời của bạn..."
+                      placeholder="Nhập câu trả lời..."
                       value={answers[ex.id] || ""}
                       onChange={(e) => setAnswers((prev) => ({ ...prev, [ex.id]: e.target.value }))}
                     />
@@ -226,9 +212,9 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
                     style={{
                       marginTop: 10,
                       padding: 10,
-                      borderRadius: 12,
-                      background: results[ex.id].correct ? "#DCFCE7" : "#FEE2E2",
-                      color: results[ex.id].correct ? "#166534" : "#991B1B",
+                      borderRadius: 10,
+                      background: results[ex.id].correct ? "#ECFDF3" : "#FEF3F2",
+                      color: results[ex.id].correct ? "#027A48" : "#B42318",
                       fontSize: 13.5,
                       fontWeight: 600,
                     }}
@@ -243,7 +229,7 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
 
           {exercises.length > 0 && (
             <button type="button" className="gs-btn-soft" disabled={busy} onClick={completeLesson}>
-              Đánh dấu hoàn thành bài học
+              Hoàn thành bài học
             </button>
           )}
         </div>
@@ -261,32 +247,24 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
             onSubHeaderChange?.(null);
           }}
         />
-        <div className="gs-px" style={{ paddingTop: 14 }}>
-          {error && <div className="gs-alert-error" style={{ margin: "0 0 12px" }}>{error}</div>}
-          <div className="gs-hero-card">
-            <span className="gs-hero-chip">LỘ TRÌNH HỌC</span>
-            <h2>{activePath.path.title}</h2>
-            <p>{activePath.path.description}</p>
-          </div>
+        <div className="gs-list-group">
           {activePath.lessons.length === 0 ? (
-            <div className="gs-card">Chưa có bài học trong lộ trình này.</div>
+            <div style={{ padding: 16, color: "#667085", fontSize: 14 }}>Chưa có bài học trong lộ trình này.</div>
           ) : (
             activePath.lessons.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
-                className="gs-article-card"
-                style={{ marginBottom: 10 }}
+                className="gs-list-row"
                 disabled={busy}
                 onClick={() => openLesson(item.id)}
               >
-                <div className="gs-article-thumb" style={{ width: 48, height: 48 }}>
-                  <strong style={{ fontSize: 15, color: "#FF3B30" }}>{idx + 1}</strong>
+                <div className="gs-row-icon">{idx + 1}</div>
+                <div className="gs-row-body">
+                  <h3 className="gs-row-title">{item.title}</h3>
+                  <p className="gs-row-desc">{item.description || "Bấm để học bài"}</p>
                 </div>
-                <div className="gs-article-info">
-                  <h3 className="gs-article-title">{item.title}</h3>
-                  <p className="gs-article-desc">{item.description || "Bấm để vào bài học"}</p>
-                </div>
+                <IconChevronRight />
               </button>
             ))
           )}
@@ -295,48 +273,47 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
     );
   }
 
+  const displayList = token ? paths || [] : PREVIEW_PATHS;
+
   return (
-    <div className="gs-px">
-      <div className="gs-hero-card">
-        <span className="gs-hero-chip">LỘ TRÌNH HỌC TẬP</span>
-        <h2>Khám phá lộ trình của bạn</h2>
-        <p>Chọn lộ trình phù hợp mục tiêu giao tiếp, từ vựng và ngữ pháp hàng ngày.</p>
+    <div>
+      <div className="gs-section-head">
+        <h2 className="gs-section-title">Lộ trình học tập</h2>
+        {!token && <span className="gs-chip brand">Khách vãng lai</span>}
       </div>
 
       {error && (
-        <div className="gs-alert-error" style={{ margin: "0 0 12px" }}>
+        <div className="gs-alert-error">
           <span>{error}</span>
           <button type="button" className="gs-chip" onClick={loadPaths}>Thử lại</button>
         </div>
       )}
 
-      {busy && !paths && <div className="gs-card">Đang tải danh sách lộ trình…</div>}
-
-      {Array.isArray(paths) && paths.length === 0 && (
-        <div className="gs-card">Hiện chưa có lộ trình nào được xuất bản.</div>
+      {token && busy && !paths ? (
+        <div className="gs-px"><div className="gs-card">Đang tải lộ trình…</div></div>
+      ) : (
+        <div className="gs-list-group">
+          {displayList.length === 0 && (
+            <div style={{ padding: 16, fontSize: 14, color: "#667085" }}>Chưa có lộ trình nào được xuất bản.</div>
+          )}
+          {displayList.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              className="gs-list-row"
+              disabled={busy}
+              onClick={() => openPath(item.id)}
+            >
+              <div className="gs-row-icon">{String(idx + 1).padStart(2, "0")}</div>
+              <div className="gs-row-body">
+                <h3 className="gs-row-title">{item.title}</h3>
+                <p className="gs-row-desc">{item.description}</p>
+              </div>
+              <IconChevronRight />
+            </button>
+          ))}
+        </div>
       )}
-
-      {Array.isArray(paths) &&
-        paths.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            className="gs-article-card"
-            style={{ marginBottom: 10 }}
-            disabled={busy}
-            onClick={() => openPath(item.id)}
-          >
-            <div className="gs-article-thumb" style={{ width: 52, height: 52 }}>
-              <strong style={{ fontSize: 16, color: "#FF3B30" }}>
-                {String(idx + 1).padStart(2, "0")}
-              </strong>
-            </div>
-            <div className="gs-article-info">
-              <h3 className="gs-article-title">{item.title}</h3>
-              <p className="gs-article-desc">{item.description}</p>
-            </div>
-          </button>
-        ))}
     </div>
   );
 }

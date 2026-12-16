@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { MainHeader } from "./components/AppHeader";
 import BottomNav from "./components/BottomNav";
 import LegalPolicyModal from "./components/LegalPolicyModal";
+import LoginModal from "./components/LoginModal";
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
 import PracticePage from "./pages/PracticePage";
@@ -16,7 +17,7 @@ export default function MainApp() {
   const [notice, setNotice] = useState("");
   const [subHeaderTitle, setSubHeaderTitle] = useState(null);
   const [policyOpen, setPolicyOpen] = useState(false);
-  const [langLabel, setLangLabel] = useState("VI");
+  const [loginModal, setLoginModal] = useState({ open: false, reason: "" });
 
   function switchTab(nextTab) {
     setActiveTab(nextTab);
@@ -25,20 +26,22 @@ export default function MainApp() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function openLoginModal(reason = "") {
+    setLoginModal({ open: true, reason });
+  }
+
   function handleLoginSuccess(nextToken, nextUser) {
     setToken(nextToken);
     setUser(nextUser);
     saveSession(nextToken, nextUser);
     setNotice("Đăng nhập thành công!");
-    setActiveTab("home");
-    setSubHeaderTitle(null);
   }
 
   function handleLogout() {
     setToken("");
     setUser(null);
     clearSession();
-    setNotice("Đã đăng xuất an toàn.");
+    setNotice("Đã chuyển về chế độ Khách vãng lai.");
     setSubHeaderTitle(null);
   }
 
@@ -46,12 +49,12 @@ export default function MainApp() {
     <div className="gs-shell">
       {!subHeaderTitle && (
         <MainHeader
-          langLabel={langLabel}
-          onToggleLang={() => setLangLabel((l) => (l === "VI" ? "EN" : "VI"))}
+          isLoggedIn={Boolean(token)}
+          onOpenLogin={() => openLoginModal("Đăng nhập để đồng bộ lộ trình và thẻ từ vựng SRS.")}
         />
       )}
 
-      <main className="gs-main" style={subHeaderTitle ? { paddingTop: 0 } : undefined}>
+      <main className="gs-main">
         {notice && !subHeaderTitle && (
           <div role="status" className="gs-alert-notice">
             {notice}
@@ -68,7 +71,7 @@ export default function MainApp() {
         {activeTab === "explore" && (
           <ExplorePage
             token={token}
-            onNeedLogin={() => switchTab("account")}
+            onPromptLogin={openLoginModal}
             onNotice={setNotice}
             onSubHeaderChange={setSubHeaderTitle}
           />
@@ -77,7 +80,7 @@ export default function MainApp() {
         {activeTab === "practice" && (
           <PracticePage
             token={token}
-            onNeedLogin={() => switchTab("account")}
+            onPromptLogin={openLoginModal}
             onGoExplore={() => switchTab("explore")}
           />
         )}
@@ -86,7 +89,7 @@ export default function MainApp() {
           <AccountPage
             token={token}
             user={user}
-            onLoginSuccess={handleLoginSuccess}
+            onPromptLogin={openLoginModal}
             onLogout={handleLogout}
             onOpenPolicy={() => setPolicyOpen(true)}
             onSubHeaderChange={setSubHeaderTitle}
@@ -95,6 +98,15 @@ export default function MainApp() {
       </main>
 
       <BottomNav activeTab={activeTab} onChange={switchTab} disabled={false} />
+
+      <LoginModal
+        open={loginModal.open}
+        reason={loginModal.reason}
+        onClose={() => setLoginModal({ open: false, reason: "" })}
+        onLoginSuccess={handleLoginSuccess}
+        onOpenPolicy={() => setPolicyOpen(true)}
+      />
+
       <LegalPolicyModal open={policyOpen} onClose={() => setPolicyOpen(false)} />
     </div>
   );

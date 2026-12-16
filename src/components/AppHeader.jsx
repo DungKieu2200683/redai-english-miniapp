@@ -1,21 +1,38 @@
 import React from "react";
-import { IconBack, IconBrandSpark } from "./Icons";
+import redaiLogo from "../assets/redai-logo.jpg";
+import { IconBack } from "./Icons";
 
-export function MainHeader({ langLabel = "VI", onToggleLang }) {
+export function MainHeader({ isLoggedIn, onOpenLogin }) {
   return (
     <header className="gs-header">
       <div className="gs-brand">
-        <div className="gs-brand-logo">
-          <IconBrandSpark />
-        </div>
-        <div className="gs-brand-name">
-          RedAI <span>English</span>
+        <img src={redaiLogo} alt="RedAI English" className="gs-brand-img" />
+        <div className="gs-brand-text">
+          <div className="gs-brand-name">
+            RedAI <span>English</span>
+          </div>
+          <span className="gs-brand-sub">Học tiếng Anh mỗi ngày</span>
         </div>
       </div>
-      <button type="button" className="gs-lang-pill" onClick={onToggleLang} aria-label="Ngôn ngữ hiển thị">
-        <span aria-hidden="true">VN</span>
-        <span>{langLabel}</span>
-      </button>
+      {!isLoggedIn && (
+        <button
+          type="button"
+          onClick={onOpenLogin}
+          style={{
+            height: 30,
+            padding: "0 11px",
+            borderRadius: 999,
+            background: "#FFF0EF",
+            color: "#FF3B30",
+            fontSize: 12,
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
+          Đăng nhập
+        </button>
+      )}
     </header>
   );
 }
