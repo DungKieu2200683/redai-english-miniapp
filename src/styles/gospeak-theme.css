@@ -7,28 +7,28 @@
    ========================================================================== */
 
 :root {
-  --bg: #F3F4F6;
-  --bg-mesh: #F3F4F6;
+  --bg: #FFFFFF;
+  --bg-mesh: #FFFFFF;
   --surface: #FFFFFF;
   --surface-subtle: #F8FAFC;
   --ink: #0F172A;
   --ink-2: #334155;
   --muted: #64748B;
-  --line: rgba(15, 23, 42, 0.07);
-  --line-strong: rgba(15, 23, 42, 0.12);
+  --line: #ECEEF2;
+  --line-strong: #E2E8F0;
   --brand: #FF3B30;
   --brand-dark: #DC2626;
   --brand-soft: #FFF1F0;
-  --brand-glow: rgba(255, 59, 48, 0.22);
+  --brand-glow: rgba(255, 59, 48, 0.16);
   --emerald: #059669;
   --emerald-soft: #ECFDF5;
   --amber: #D97706;
   --amber-soft: #FFFBEB;
   --cobalt: #2563EB;
   --cobalt-soft: #EFF6FF;
-  --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.04), 0 10px 24px -10px rgba(15, 23, 42, 0.08);
-  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(15, 23, 42, 0.14);
-  --shadow-brand: 0 10px 24px -8px rgba(255, 59, 48, 0.36);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-brand: 0 6px 16px -6px rgba(255, 59, 48, 0.34);
   --radius-lg: 20px;
   --radius-md: 16px;
   --radius-sm: 12px;
@@ -98,7 +98,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   min-height: 100vh;
   max-width: 480px;
   margin: 0 auto;
-  background: transparent;
+  background: #FFFFFF;
   position: relative;
 }
 
@@ -207,12 +207,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
    Daily Pulse Bar (Compact Motivation Strip — NOT a big red banner)
    ========================================================================== */
 .gs-pulse-bar {
-  margin: 2px 16px 20px;
+  margin: 0 16px 18px;
   padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid #ECEEF2;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -334,19 +334,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .gs-vocab-tile {
   flex: 0 0 154px;
   scroll-snap-align: start;
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border: 1px solid #ECEEF2;
+  border-radius: 18px;
   padding: 15px;
   text-align: left;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
 }
 
 .gs-vocab-tile::before {
@@ -515,10 +515,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   margin: 0 16px 24px;
   width: calc(100% - 32px);
   padding: 15px 16px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #FFF3F2 0%, #FFFFFF 68%, #FFF7ED 100%);
+  border-radius: 18px;
+  background: #FFF7F6;
   border: 1px solid rgba(255, 59, 48, 0.16);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
