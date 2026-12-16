@@ -493,9 +493,9 @@ button:focus { outline: none; }
   z-index: 55;
   background: rgba(255, 255, 255, 0.98);
   border-top: 1px solid var(--hairline);
-  padding: 8px 4px max(8px, env(safe-area-inset-bottom, 0px));
+  padding: 8px 2px max(8px, env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
 }
 

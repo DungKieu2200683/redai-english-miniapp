@@ -1,8 +1,11 @@
 import React, { useState } from "react";
 import { GRAMMAR_CARDS, KNOWLEDGE_ARTICLES, MOCK_TESTS, VOCAB_PACKS } from "../data/catalogData";
+import { VOCAB_TOPICS } from "../data/topicsData";
 import { speakEnglish } from "../services/speechService";
-import { IconArticleIllust, IconChevronRight, IconVolume } from "../components/Icons";
+import { IconChevronRight, IconVolume } from "../components/Icons";
 import { SubpageHeader } from "../components/AppHeader";
+import ExplorePage from "./ExplorePage";
+import PracticePage from "./PracticePage";
 
 function IconBookLine() {
   return (
@@ -13,7 +16,7 @@ function IconBookLine() {
   );
 }
 
-export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange }) {
+export default function HomePage({ token, onPromptLogin, onNotice, onAddXp, onSubHeaderChange }) {
   const [view, setView] = useState(null);
   const [selectedTest, setSelectedTest] = useState(MOCK_TESTS[0]);
   const [quizAnswers, setQuizAnswers] = useState({});
@@ -32,6 +35,50 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
     onSubHeaderChange?.(null);
   }
 
+  // Subpage: Tất cả 14 chủ đề từ vựng
+  if (view?.type === "all-vocab") {
+    const totalWords = VOCAB_TOPICS.reduce((sum, t) => sum + t.count, 0);
+    return (
+      <div>
+        <SubpageHeader title="Tất cả từ vựng" onBack={closeSub} />
+        <div className="gs-px" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 14 }}>
+          <div className="gs-card" style={{ marginBottom: 0, textAlign: "center", padding: 10 }}>
+            <strong style={{ fontSize: 16, color: "#FF3B30" }}>{totalWords.toLocaleString("vi-VN")}</strong>
+            <div style={{ fontSize: 11.5, color: "#667085" }}>Từ vựng</div>
+          </div>
+          <div className="gs-card" style={{ marginBottom: 0, textAlign: "center", padding: 10 }}>
+            <strong style={{ fontSize: 16 }}>{VOCAB_TOPICS.length}</strong>
+            <div style={{ fontSize: 11.5, color: "#667085" }}>Chủ đề</div>
+          </div>
+          <div className="gs-card" style={{ marginBottom: 0, textAlign: "center", padding: 10 }}>
+            <strong style={{ fontSize: 16 }}>MP3</strong>
+            <div style={{ fontSize: 11.5, color: "#667085" }}>Phát âm</div>
+          </div>
+        </div>
+        <div className="gs-section-head">
+          <h2 className="gs-section-title">Từ vựng theo 14 chủ đề</h2>
+        </div>
+        <div className="gs-list-group">
+          {VOCAB_TOPICS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className="gs-list-row"
+              onClick={() => openSub({ type: "vocab", title: t.name, item: { label: t.name, subtitle: `${t.count} từ vựng chủ đề ${t.name}`, words: t.words } })}
+            >
+              <div className="gs-row-body">
+                <h3 className="gs-row-title">{t.name}</h3>
+              </div>
+              <span className="gs-row-meta">{t.count} từ</span>
+              <IconChevronRight />
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Subpage: Chi tiết bộ từ vựng
   if (view?.type === "vocab" && view.item) {
     const pack = view.item;
     return (
@@ -49,7 +96,10 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
                 <button
                   type="button"
                   className="gs-speak-btn"
-                  onClick={() => speakEnglish(w.word)}
+                  onClick={() => {
+                    speakEnglish(w.word);
+                    onAddXp?.({ xp: 5, words: 1 });
+                  }}
                   aria-label={`Phát âm ${w.word}`}
                 >
                   <IconVolume />
@@ -65,6 +115,32 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
     );
   }
 
+  // Subpage: Lộ trình học từ Backend
+  if (view?.type === "paths") {
+    return (
+      <div>
+        <SubpageHeader title="Lộ trình học tập" onBack={closeSub} />
+        <ExplorePage
+          token={token}
+          onPromptLogin={onPromptLogin}
+          onNotice={onNotice}
+          onSubHeaderChange={(t) => onSubHeaderChange?.(t || "Lộ trình học tập")}
+        />
+      </div>
+    );
+  }
+
+  // Subpage: AI Chấm viết, Nghe chép & Thẻ SRS
+  if (view?.type === "practice") {
+    return (
+      <div>
+        <SubpageHeader title="Luyện tập cùng AI" onBack={closeSub} />
+        <PracticePage token={token} onPromptLogin={onPromptLogin} />
+      </div>
+    );
+  }
+
+  // Subpage: Ngữ pháp
   if (view?.type === "grammar" && view.item) {
     const g = view.item;
     return (
@@ -93,6 +169,7 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
     );
   }
 
+  // Subpage: Kho đề thi thử
   if (view?.type === "tests") {
     const score = selectedTest.questions.filter((q) => quizAnswers[q.id] === q.answer).length;
     return (
@@ -149,13 +226,20 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
           ))}
 
           {!quizSubmitted ? (
-            <button type="button" className="gs-btn-primary" onClick={() => setQuizSubmitted(true)}>
+            <button
+              type="button"
+              className="gs-btn-primary"
+              onClick={() => {
+                setQuizSubmitted(true);
+                onAddXp?.({ xp: 20 });
+              }}
+            >
               Nộp bài & Chấm điểm
             </button>
           ) : (
             <div className="gs-card" style={{ textAlign: "center" }}>
               <strong style={{ fontSize: 17, color: "#FF3B30" }}>
-                Kết quả: {score} / {selectedTest.questions.length} câu đúng
+                Kết quả: {score} / {selectedTest.questions.length} câu đúng (+20 XP)
               </strong>
               <button
                 type="button"
@@ -175,6 +259,7 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
     );
   }
 
+  // Subpage: Bài viết kiến thức
   if (view?.type === "article" && view.item) {
     const art = view.item;
     return (
@@ -187,7 +272,7 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
               {p}
             </p>
           ))}
-          <button type="button" className="gs-btn-primary" style={{ marginTop: 8 }} onClick={onGoExplore}>
+          <button type="button" className="gs-btn-primary" style={{ marginTop: 8 }} onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}>
             Xem lộ trình học chi tiết →
           </button>
         </div>
@@ -197,31 +282,30 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
 
   return (
     <div>
-      {/* 1. Khối Mục tiêu duy nhất trên màn hình (gom Luyện tập AI + Thi thử) */}
+      {/* 1. Khối Mục tiêu duy nhất trên Trang chủ */}
       <section className="gs-focus-card">
         <div className="gs-focus-eyebrow">Mục tiêu hôm nay · 10 phút</div>
         <h2 className="gs-focus-title">Luyện tiếng Anh cùng AI</h2>
         <p className="gs-focus-desc">
-          Chấm điểm viết, sửa ngữ pháp, nghe chép chính tả và thi thử TOEIC/IELTS.
+          Học theo lộ trình bài bản, chấm điểm viết, thẻ SRS và đề thi thử TOEIC/IELTS.
         </p>
         <div className="gs-focus-actions">
-          <button type="button" className="gs-focus-btn-main" onClick={onGoPractice}>
-            AI Luyện tập
+          <button type="button" className="gs-focus-btn-main" onClick={() => openSub({ type: "paths", title: "Lộ trình học tập" })}>
+            Lộ trình học
           </button>
-          <button
-            type="button"
-            className="gs-focus-btn-ghost"
-            onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}
-          >
-            Thi thử miễn phí
+          <button type="button" className="gs-focus-btn-ghost" onClick={() => openSub({ type: "practice", title: "Luyện tập cùng AI" })}>
+            AI Chấm viết & SRS
           </button>
         </div>
       </section>
 
-      {/* 2. Từ vựng Tiếng Anh — Tối giản không hộp màu thừa */}
+      {/* 2. Từ vựng Tiếng Anh + Xem tất cả 14 chủ đề */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Từ vựng Tiếng Anh</h2>
+          <button type="button" className="gs-see-all" onClick={() => openSub({ type: "all-vocab", title: "Tất cả từ vựng" })}>
+            14 chủ đề <IconChevronRight />
+          </button>
         </div>
         <div className="gs-list-group">
           {VOCAB_PACKS.map((pack) => (
@@ -246,10 +330,13 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
 
       <div className="gs-section-divider" />
 
-      {/* 3. Ngữ pháp cốt lõi — Bỏ toàn bộ pill màu thừa */}
+      {/* 3. Ngữ pháp cốt lõi & Đề thi thử */}
       <section className="gs-section">
         <div className="gs-section-head">
-          <h2 className="gs-section-title">Ngữ pháp cốt lõi</h2>
+          <h2 className="gs-section-title">Ngữ pháp & Đề thi thử</h2>
+          <button type="button" className="gs-see-all" onClick={() => openSub({ type: "tests", title: "Kho đề thi thử" })}>
+            Thi thử <IconChevronRight />
+          </button>
         </div>
         <div className="gs-list-group">
           {GRAMMAR_CARDS.map((item) => (
@@ -272,13 +359,10 @@ export default function HomePage({ onGoExplore, onGoPractice, onSubHeaderChange 
 
       <div className="gs-section-divider" />
 
-      {/* 4. Mẹo học nhanh — Text-only siêu thoáng */}
+      {/* 4. Mẹo học tiếng Anh */}
       <section className="gs-section">
         <div className="gs-section-head">
           <h2 className="gs-section-title">Mẹo học tiếng Anh</h2>
-          <button type="button" className="gs-see-all" onClick={onGoExplore}>
-            Lộ trình <IconChevronRight />
-          </button>
         </div>
         <div className="gs-list-group">
           {KNOWLEDGE_ARTICLES.map((art) => (

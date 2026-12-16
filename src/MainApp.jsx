@@ -4,10 +4,12 @@ import BottomNav from "./components/BottomNav";
 import LegalPolicyModal from "./components/LegalPolicyModal";
 import LoginModal from "./components/LoginModal";
 import HomePage from "./pages/HomePage";
-import ExplorePage from "./pages/ExplorePage";
-import PracticePage from "./pages/PracticePage";
+import ChatPage from "./pages/ChatPage";
+import ListeningPage from "./pages/ListeningPage";
+import GamesPage from "./pages/GamesPage";
 import AccountPage from "./pages/AccountPage";
 import SystemLoginPage from "./pages/SystemLoginPage";
+import { apiRequest } from "./services/apiClient";
 import { clearSession, loadSavedSession, saveSession } from "./services/storageService";
 
 export default function MainApp() {
@@ -43,12 +45,33 @@ export default function MainApp() {
   }
 
   function handleZaloLinked(res) {
-    if (res.token) {
-      setToken(res.token);
-    }
+    const nextToken = res.token || token;
+    if (res.token) setToken(res.token);
     setUser(res.user);
-    saveSession(res.token || token, res.user);
+    saveSession(nextToken, res.user);
     setNotice(res.profileOnly ? "Đã liên kết hồ sơ Zalo thành công!" : "Liên kết tài khoản Zalo thành công!");
+  }
+
+  function handleProfileUpdated(nextUser) {
+    setUser(nextUser);
+    saveSession(token, nextUser);
+  }
+
+  async function handleAddXp({ xp = 0, words = 0, games = 0 }) {
+    if (!token) return;
+    try {
+      const res = await apiRequest("/api/auth/me/xp", {
+        method: "POST",
+        token,
+        auth: true,
+        body: { xp, words, games },
+      });
+      if (res?.stats) {
+        const nextUser = { ...(user || {}), stats: res.stats };
+        setUser(nextUser);
+        saveSession(token, nextUser);
+      }
+    } catch {}
   }
 
   function handleLogout() {
@@ -82,27 +105,20 @@ export default function MainApp() {
           <>
             {activeTab === "home" && (
               <HomePage
-                onGoExplore={() => switchTab("explore")}
-                onGoPractice={() => switchTab("practice")}
-                onSubHeaderChange={setSubHeaderTitle}
-              />
-            )}
-
-            {activeTab === "explore" && (
-              <ExplorePage
                 token={token}
                 onPromptLogin={openLoginModal}
                 onNotice={setNotice}
+                onAddXp={handleAddXp}
                 onSubHeaderChange={setSubHeaderTitle}
               />
             )}
 
-            {activeTab === "practice" && (
-              <PracticePage
-                token={token}
-                onPromptLogin={openLoginModal}
-                onGoExplore={() => switchTab("explore")}
-              />
+            {activeTab === "chat" && <ChatPage />}
+
+            {activeTab === "listening" && <ListeningPage onAddXp={handleAddXp} />}
+
+            {activeTab === "games" && (
+              <GamesPage onAddXp={handleAddXp} onSubHeaderChange={setSubHeaderTitle} />
             )}
 
             {activeTab === "account" && (
@@ -112,6 +128,7 @@ export default function MainApp() {
                 onZaloLinked={handleZaloLinked}
                 onOpenSystemLogin={() => setSystemLoginOpen(true)}
                 onPromptLogin={openLoginModal}
+                onProfileUpdated={handleProfileUpdated}
                 onLogout={handleLogout}
                 onOpenPolicy={() => setPolicyOpen(true)}
                 onSubHeaderChange={setSubHeaderTitle}
