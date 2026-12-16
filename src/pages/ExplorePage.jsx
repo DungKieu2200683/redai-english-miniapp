@@ -163,7 +163,7 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
                 <div className="gs-word-head">
                   <div>
                     <strong style={{ fontSize: 16.5 }}>{v.word}</strong>{" "}
-                    <span style={{ fontSize: 13.5, color: "#6C5CE7" }}>{v.phonetic}</span>
+                    <span style={{ fontSize: 13.5, color: "#FF3B30" }}>{v.phonetic}</span>
                   </div>
                   <button type="button" className="gs-speak-btn" onClick={() => speakEnglish(v.word)} aria-label={`Phát âm ${v.word}`}>
                     <IconVolume />
@@ -184,7 +184,7 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
               <div className="gs-card" key={g.id}>
                 <strong style={{ fontSize: 15.5, display: "block", marginBottom: 6 }}>{g.title}</strong>
                 <p style={{ margin: "0 0 6px", fontSize: 14, color: "#374151", lineHeight: 1.5 }}>{g.explanation}</p>
-                {g.exampleEn && <p style={{ margin: 0, fontSize: 13.5, color: "#6C5CE7", fontWeight: 600 }}>{g.exampleEn}</p>}
+                {g.exampleEn && <p style={{ margin: 0, fontSize: 13.5, color: "#FF3B30", fontWeight: 600 }}>{g.exampleEn}</p>}
               </div>
             ))
           )}
@@ -195,7 +195,7 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
           ) : (
             exercises.map((ex, idx) => (
               <div className="gs-card" key={ex.id}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: "#6C5CE7", marginBottom: 6 }}>BÀI TẬP {idx + 1}</div>
+                <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>BÀI TẬP {idx + 1}</div>
                 <p style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 700 }}>{ex.prompt}</p>
                 {Array.isArray(ex.options) && ex.options.length > 0 && ex.options.every((o) => typeof o === "string") ? (
                   ex.options.map((opt) => (
@@ -280,8 +280,8 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
                 disabled={busy}
                 onClick={() => openLesson(item.id)}
               >
-                <div className="gs-article-thumb" style={{ background: "#EDE9FE", width: 52, height: 52 }}>
-                  <strong style={{ fontSize: 16, color: "#6C5CE7" }}>{idx + 1}</strong>
+                <div className="gs-article-thumb" style={{ width: 48, height: 48 }}>
+                  <strong style={{ fontSize: 15, color: "#FF3B30" }}>{idx + 1}</strong>
                 </div>
                 <div className="gs-article-info">
                   <h3 className="gs-article-title">{item.title}</h3>
@@ -326,8 +326,8 @@ export default function ExplorePage({ token, onNeedLogin, onNotice, onSubHeaderC
             disabled={busy}
             onClick={() => openPath(item.id)}
           >
-            <div className="gs-article-thumb" style={{ background: idx % 2 === 0 ? "#EDE9FE" : "#DCFCE7", width: 56, height: 56 }}>
-              <strong style={{ fontSize: 18, color: idx % 2 === 0 ? "#6C5CE7" : "#15803D" }}>
+            <div className="gs-article-thumb" style={{ width: 52, height: 52 }}>
+              <strong style={{ fontSize: 16, color: "#FF3B30" }}>
                 {String(idx + 1).padStart(2, "0")}
               </strong>
             </div>

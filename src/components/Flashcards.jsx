@@ -74,7 +74,7 @@ export default function Flashcards({ token }) {
     <section className="gs-card" aria-label="Ôn từ vựng thông minh SRS">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 800 }}>Ôn từ vựng SRS</h2>
-        <span className="gs-chip purple">Ghi nhớ sâu</span>
+        <span className="gs-chip brand">Ghi nhớ sâu</span>
       </div>
       <p style={{ margin: "0 0 14px", fontSize: 13.5, color: "#646A82" }}>
         Hệ thống tự nhắc lại đúng thời điểm giúp bạn nhớ từ vựng lâu gấp 3 lần.
@@ -86,7 +86,7 @@ export default function Flashcards({ token }) {
         </button>
       ) : (
         <>
-          {loading && <p role="status" style={{ fontSize: 13.5, color: "#6C5CE7" }}>Đang đồng bộ thẻ ôn tập…</p>}
+          {loading && <p role="status" style={{ fontSize: 13.5, color: "#FF3B30" }}>Đang đồng bộ thẻ ôn tập…</p>}
           {error && (
             <div role="alert" className="gs-alert-error" style={{ margin: "0 0 12px" }}>
               <span>{error}</span>
@@ -114,22 +114,22 @@ export default function Flashcards({ token }) {
 
           {card && (
             <div>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#6C5CE7", marginBottom: 8 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#FF3B30", marginBottom: 8 }}>
                 Còn {cards.length} từ trong lượt ôn này
               </div>
               <div
                 style={{
-                  background: "linear-gradient(155deg, #F8F7FF 0%, #EDE9FE 100%)",
-                  borderRadius: 18,
+                  background: "#FFF5F5",
+                  borderRadius: 16,
                   padding: 18,
                   marginBottom: 12,
                 }}
               >
                 <div className="gs-word-head">
                   <div>
-                    <div style={{ fontSize: 22, fontWeight: 800, color: "#181B2C" }}>{card.word}</div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: "#101828" }}>{card.word}</div>
                     {card.phonetic && (
-                      <div style={{ fontSize: 14, color: "#6C5CE7", marginTop: 2 }}>{card.phonetic}</div>
+                      <div style={{ fontSize: 14, color: "#FF3B30", marginTop: 2 }}>{card.phonetic}</div>
                     )}
                   </div>
                   <button
@@ -143,7 +143,7 @@ export default function Flashcards({ token }) {
                 </div>
 
                 {revealed && (
-                  <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(108,92,231,0.16)" }}>
+                  <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #FFE2E0" }}>
                     <div style={{ fontSize: 15.5, fontWeight: 700, color: "#181B2C", marginBottom: 6 }}>
                       {card.meaning}
                     </div>

@@ -44,7 +44,7 @@ export default function PracticePage({ token, onNeedLogin, onGoExplore }) {
           >
             <div>
               <strong style={{ fontSize: 15 }}>{w.word}</strong>{" "}
-              <span style={{ fontSize: 12.5, color: "#6C5CE7" }}>{w.phonetic}</span>
+              <span style={{ fontSize: 12.5, color: "#FF3B30" }}>{w.phonetic}</span>
               <div style={{ fontSize: 13, color: "#646A82" }}>{w.meaning}</div>
             </div>
             <button type="button" className="gs-speak-btn" onClick={() => speakEnglish(w.word)} aria-label={`Nghe ${w.word}`}>

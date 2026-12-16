@@ -5,7 +5,6 @@ import {
   IconArticleIllust,
   IconChevronRight,
   IconExamDoc,
-  IconGrammarDeco,
   IconVocabBlocks,
   IconVolume,
 } from "../components/Icons";
@@ -46,7 +45,7 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
               <div className="gs-word-head">
                 <div>
                   <strong style={{ fontSize: 17 }}>{w.word}</strong>{" "}
-                  <span style={{ fontSize: 13.5, color: "#6C5CE7" }}>{w.phonetic}</span>
+                  <span style={{ fontSize: 13.5, color: "#FF3B30" }}>{w.phonetic}</span>
                 </div>
                 <button
                   type="button"
@@ -79,13 +78,13 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
             <p>{g.concept}</p>
           </div>
           <div className="gs-card">
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#6C5CE7", marginBottom: 6 }}>CÔNG THỨC CHUẨN</div>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÔNG THỨC CHUẨN</div>
             <div style={{ fontSize: 15, fontWeight: 800, color: "#181B2C", background: "#F5F6FB", padding: 12, borderRadius: 12 }}>
               {g.formula}
             </div>
           </div>
           <div className="gs-card">
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#6C5CE7", marginBottom: 10 }}>VÍ DỤ ÁP DỤNG</div>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#FF3B30", marginBottom: 10 }}>VÍ DỤ ÁP DỤNG</div>
             {g.examples.map((ex, idx) => (
               <div key={idx} style={{ paddingBottom: 10, marginBottom: 10, borderBottom: idx < g.examples.length - 1 ? "1px solid #ECEEF5" : "none" }}>
                 <div className="gs-word-head">
@@ -114,7 +113,7 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
               <button
                 key={t.id}
                 type="button"
-                className={`gs-chip ${selectedTest.id === t.id ? "purple" : ""}`}
+                className={`gs-chip ${selectedTest.id === t.id ? "brand" : ""}`}
                 onClick={() => {
                   setSelectedTest(t);
                   setQuizAnswers({});
@@ -133,7 +132,7 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
 
           {selectedTest.questions.map((q, idx) => (
             <div className="gs-card" key={q.id}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#6C5CE7", marginBottom: 6 }}>CÂU {idx + 1}</div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: "#FF3B30", marginBottom: 6 }}>CÂU {idx + 1}</div>
               <p style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 700, lineHeight: 1.45 }}>{q.prompt}</p>
               {q.options.map((opt) => {
                 const picked = quizAnswers[q.id] === opt;
@@ -169,7 +168,7 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
             </button>
           ) : (
             <div className="gs-card" style={{ textAlign: "center" }}>
-              <h3 style={{ margin: "0 0 6px", fontSize: 18, color: "#6C5CE7" }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 18, color: "#FF3B30" }}>
                 Kết quả: {score} / {selectedTest.questions.length} câu đúng
               </h3>
               <button
@@ -197,7 +196,7 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
         <SubpageHeader title="Kiến thức tiếng Anh" onBack={closeSub} />
         <div className="gs-px" style={{ paddingTop: 14 }}>
           <div className="gs-card">
-            <span className="gs-chip purple">{art.readTime}</span>
+            <span className="gs-chip brand">{art.readTime}</span>
             <h2 style={{ margin: "10px 0 12px", fontSize: 19, lineHeight: 1.35 }}>{art.title}</h2>
             {art.paragraphs.map((p, i) => (
               <p key={i} style={{ margin: "0 0 12px", fontSize: 14.5, lineHeight: 1.6, color: "#374151" }}>
@@ -228,11 +227,11 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
             <button
               key={pack.id}
               type="button"
-              className={`gs-vocab-card ${pack.theme}`}
+              className="gs-vocab-card"
               onClick={() => openSub({ type: "vocab", title: pack.label, item: pack })}
             >
               <div className="gs-vocab-icon">
-                <IconVocabBlocks badge={pack.badge} accent={pack.accent} />
+                <IconVocabBlocks badge={pack.badge} />
               </div>
               <span className="gs-vocab-label">{pack.label}</span>
             </button>
@@ -253,14 +252,11 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
             <button
               key={item.id}
               type="button"
-              className={`gs-grammar-card ${item.theme}`}
+              className="gs-grammar-card"
               onClick={() => openSub({ type: "grammar", title: item.title, item })}
             >
               <h3 className="gs-grammar-title">{item.title}</h3>
               <span className="gs-grammar-tag">{item.tag}</span>
-              <span className="gs-grammar-deco">
-                <IconGrammarDeco />
-              </span>
             </button>
           ))}
         </div>
@@ -298,8 +294,8 @@ export default function HomePage({ onGoExplore, onSubHeaderChange }) {
               className="gs-article-card"
               onClick={() => openSub({ type: "article", title: art.title, item: art })}
             >
-              <div className="gs-article-thumb" style={{ background: art.bg }}>
-                <IconArticleIllust accent={art.accent} />
+              <div className="gs-article-thumb">
+                <IconArticleIllust />
               </div>
               <div className="gs-article-info">
                 <h3 className="gs-article-title">{art.title}</h3>

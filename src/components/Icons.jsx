@@ -72,45 +72,26 @@ export function IconVolume() {
 
 export function IconExamDoc() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="4" y="3" width="14" height="18" rx="3" fill="#FFF3E0" stroke="#F58529" strokeWidth="1.8" />
-      <path d="M8 8h6M8 12h6M8 16h4" stroke="#E8492A" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="18" cy="17" r="4" fill="#F58529" />
-      <path d="M16.5 17l1 1 2-2" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="3" />
+      <path d="M8 8h8M8 12h8M8 16h5" />
     </svg>
   );
 }
 
-export function IconVocabBlocks({ badge, accent }) {
+export function IconVocabBlocks({ badge }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-      <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: 0.4, color: accent }}>{badge}</span>
-      <div style={{ display: "flex", gap: 3, marginTop: 4 }}>
-        <span style={{ width: 8, height: 8, borderRadius: 2, background: accent, opacity: 0.9 }} />
-        <span style={{ width: 8, height: 8, borderRadius: 2, background: accent, opacity: 0.55 }} />
-        <span style={{ width: 8, height: 8, borderRadius: 2, background: accent, opacity: 0.3 }} />
-      </div>
-    </div>
+    <span style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: 0.3, color: "#FF3B30" }}>
+      {badge}
+    </span>
   );
 }
 
-export function IconGrammarDeco() {
+export function IconArticleIllust() {
   return (
-    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <rect x="8" y="10" width="32" height="8" rx="4" fill="#FFFFFF" />
-      <rect x="12" y="21" width="28" height="8" rx="4" fill="#FFFFFF" />
-      <rect x="6" y="32" width="34" height="8" rx="4" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
-export function IconArticleIllust({ accent }) {
-  return (
-    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <circle cx="20" cy="14" r="7" fill={accent} opacity="0.22" />
-      <circle cx="20" cy="13" r="4.5" fill={accent} />
-      <path d="M10 31c0-5.2 4.5-8.5 10-8.5s10 3.3 10 8.5" stroke={accent} strokeWidth="3" strokeLinecap="round" />
-      <circle cx="31" cy="11" r="3" fill="#F59E0B" />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3B30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
     </svg>
   );
 }

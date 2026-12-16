@@ -129,7 +129,7 @@ export default function Admin({ token, onBack }) {
           <strong style={{ display: "block", fontSize: 14.5 }}>{row.title || row.word || row.prompt}</strong>
           <div className="gs-pill-row">
             {onOpen && (
-              <button type="button" className="gs-chip purple" onClick={() => run(() => onOpen(row.id))}>
+              <button type="button" className="gs-chip brand" onClick={() => run(() => onOpen(row.id))}>
                 Mở chi tiết
               </button>
             )}
@@ -209,7 +209,7 @@ export default function Admin({ token, onBack }) {
           </section>
         ) : detail ? (
           <>
-            <button type="button" className="gs-chip purple" style={{ marginBottom: 10 }} onClick={() => run(() => loadPath(path.path.id))}>
+            <button type="button" className="gs-chip brand" style={{ marginBottom: 10 }} onClick={() => run(() => loadPath(path.path.id))}>
               ← {path.path.title}
             </button>
             {renderList("vocabulary", detail.vocabulary)}
@@ -218,7 +218,7 @@ export default function Admin({ token, onBack }) {
           </>
         ) : path ? (
           <>
-            <button type="button" className="gs-chip purple" style={{ marginBottom: 10 }} onClick={() => { setPath(null); run(loadPaths); }}>
+            <button type="button" className="gs-chip brand" style={{ marginBottom: 10 }} onClick={() => { setPath(null); run(loadPaths); }}>
               ← Tất cả lộ trình
             </button>
             {renderList("lessons", path.lessons, loadLesson)}
